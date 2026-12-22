@@ -1,4 +1,4 @@
-// All valid single-dart segments (excluding Bull for normal setup suggestions)
+// All valid single-dart segments
 const ALL_DART_OPTIONS = [{ label: "Bull", val: 50 }, { label: "OB", val: 25 }];
 for (let n = 20; n >= 1; n--) {
   ALL_DART_OPTIONS.push({ label: `T${n}`, val: n * 3 });
@@ -11,7 +11,6 @@ function findCleanRoute(score, targetVal) {
   const needed = score - targetVal;
   if (needed <= 0) return null;
 
-  // 1-dart setup check (prefer Singles first, then Trebles/Bull, then Doubles)
   const ordered = [
     ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("S")),
     ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("T") || d.label === "Bull"),
@@ -22,7 +21,6 @@ function findCleanRoute(score, targetVal) {
     if (d1.val === needed) return d1.label;
   }
 
-  // 2-dart setup check (prefer big treble/single opener + single second dart)
   const openers = [
     { label: "T20", val: 60 },
     { label: "T19", val: 57 },
@@ -52,7 +50,7 @@ function findCleanRoute(score, targetVal) {
 function buildPoolForTarget(targetVal) {
   const pool = [];
 
-  // 1-Dart Setups: targetVal + 1 up to targetVal + 20 (excluding already-double numbers? Keep all non-target)
+  // 1-Dart Setups: targetVal + 1 up to targetVal + 20
   for (let add = 1; add <= 20; add++) {
     const s = targetVal + add;
     if (s <= 170) {
