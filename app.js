@@ -1,5 +1,8 @@
 // All valid single-dart segments
-const ALL_DART_OPTIONS = [{ label: "Bull", val: 50 }, { label: "OB", val: 25 }];
+const ALL_DART_OPTIONS = new Array(
+  { label: "Bull", val: 50 },
+  { label: "OB", val: 25 }
+);
 for (let n = 20; n >= 1; n--) {
   ALL_DART_OPTIONS.push({ label: `T${n}`, val: n * 3 });
   ALL_DART_OPTIONS.push({ label: `D${n}`, val: n * 2 });
@@ -11,17 +14,15 @@ function findCleanRoute(score, targetVal) {
   const needed = score - targetVal;
   if (needed <= 0) return null;
 
-  const ordered = [
-    ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("S")),
-    ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("T") || d.label === "Bull"),
-    ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("D") || d.label === "OB")
-  ];
+  const ordered = ALL_DART_OPTIONS.filter(d => d.label.startsWith("S"))
+    .concat(ALL_DART_OPTIONS.filter(d => d.label.startsWith("T") || d.label === "Bull"))
+    .concat(ALL_DART_OPTIONS.filter(d => d.label.startsWith("D") || d.label === "OB"));
 
   for (const d1 of ordered) {
     if (d1.val === needed) return d1.label;
   }
 
-  const openers = [
+  const openers = new Array(
     { label: "T20", val: 60 },
     { label: "T19", val: 57 },
     { label: "T18", val: 54 },
@@ -32,9 +33,8 @@ function findCleanRoute(score, targetVal) {
     { label: "S20", val: 20 },
     { label: "S19", val: 19 },
     { label: "S18", val: 18 },
-    { label: "S16", val: 16 },
-    ...ordered
-  ];
+    { label: "S16", val: 16 }
+  ).concat(ordered);
 
   for (const d1 of openers) {
     const rem = needed - d1.val;
@@ -48,7 +48,7 @@ function findCleanRoute(score, targetVal) {
 
 // Dynamically build question pool for any chosen target double (D1–D20 or Bull)
 function buildPoolForTarget(targetVal) {
-  const pool = [];
+  const pool = new Array();
 
   // 1-Dart Setups: targetVal + 1 up to targetVal + 20
   for (let add = 1; add <= 20; add++) {
@@ -64,8 +64,8 @@ function buildPoolForTarget(targetVal) {
     }
   }
 
-  // 2-Dart Routes: targetVal + 21 up to targetVal + 60
-  const twoDartOffsets =;
+  // 2-Dart Routes: targetVal + 24 up to targetVal + 60
+  const twoDartOffsets = new Array(24, 29, 32, 35, 39, 40, 46, 50, 54, 57, 60);
   twoDartOffsets.forEach(add => {
     const s = targetVal + add;
     const route = findCleanRoute(s, targetVal);
@@ -80,8 +80,8 @@ function buildPoolForTarget(targetVal) {
     }
   });
 
-  // Ton+ Finishes: targetVal + 61 up to targetVal + 108 (capped at 170)
-  const tonOffsets =;
+  // Ton+ Finishes: targetVal + 63 up to targetVal + 108 (capped at 170)
+  const tonOffsets = new Array(63, 66, 68, 69, 72, 75, 78, 80, 96, 102, 108);
   tonOffsets.forEach(add => {
     const s = targetVal + add;
     const route = findCleanRoute(s, targetVal);
@@ -119,11 +119,13 @@ for (let n = 20; n >= 1; n--) {
   const group = document.createElement("div");
   group.className = "seg-group";
 
-  [
+  const beds = new Array(
     { label: `S${n}`, val: n, cls: "seg-s" },
     { label: `D${n}`, val: n * 2, cls: "seg-d" },
     { label: `T${n}`, val: n * 3, cls: "seg-t" }
-  ].forEach(bed => {
+  );
+
+  beds.forEach(bed => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `seg-btn ${bed.cls}`;
