@@ -39,20 +39,12 @@
         <div class="badge" id="tierBadge">1-Dart Setup</div>
         <div class="target-score" id="scoreNumber">45</div>
         <div class="live-math">
-          Darts left: <strong id="dartsLeft">2</strong> &nbsp;|&nbsp;
-          Remaining after setup: <strong id="remainingScore" class="rem-neutral">45</strong>
+          Darts left: <strong id="dartsLeft">2</strong>
         </div>
       </div>
 
-      <div class="hint-row">
-        <span class="darts-hint" id="dartsHint">Up to 2 setup darts before D16</span>
-        <button class="hint-btn" id="toggleHintBtn" type="button">Show Suggested Route</button>
-      </div>
-
-      <div class="hint-box" id="hintBox"></div>
-
       <!-- Selected Darts Tray -->
-      <div class="route-tray">
+      <div class="route-tray" id="routeTray">
         <div class="tray-slots" id="traySlots">
           <span class="tray-placeholder">Tap any segment below to build your setup</span>
         </div>
@@ -62,11 +54,8 @@
         </div>
       </div>
 
-      <!-- Single Morphing Action Button (Check Route -> Next Score) -->
+      <!-- Check Route Button -->
       <button class="action-btn check-mode" id="actionBtn" type="button" disabled>Check Route → Leave 32</button>
-
-      <!-- Feedback Banner -->
-      <div class="feedback" id="feedbackBox"></div>
 
       <!-- Full No-Scroll 3-Column Segment Board -->
       <div class="board-columns" id="segmentBoard">
