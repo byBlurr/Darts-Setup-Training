@@ -1,133 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Road to D16 (32) — Free-Route Checkout Trainer</title>
-    <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout Route Trainer — Any Double Finish</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
-    <div class="app">
-        <header>
-            <h1>Road to <span>D16 (32)</span></h1>
-            <p>Build any valid setup route to leave Double 16 cleanly</p>
-        </header>
+  <div class="app">
+    <header>
+      <h1>Road to <span id="headerTarget">D16 (32)</span></h1>
+      <p>Tap any valid setup segments to leave your chosen double cleanly</p>
+    </header>
 
-        <div class="modes" id="modeSelector">
-            <button class="mode-btn active" data-mode="all">All (33–140)</button>
-            <button class="mode-btn" data-mode="1dart">1-Dart (33–52)</button>
-            <button class="mode-btn" data-mode="2dart">2-Dart (53–92)</button>
-            <button class="mode-btn" data-mode="ton">Ton+ (93–140)</button>
-        </div>
-
-        <div class="stats">
-            <div>
-                <div class="stat-val" id="statScore">0</div>
-                <div class="stat-lbl">Hits</div>
-            </div>
-            <div>
-                <div class="stat-val" id="statTotal">0</div>
-                <div class="stat-lbl">Attempted</div>
-            </div>
-            <div>
-                <div class="stat-val" id="statAcc">0%</div>
-                <div class="stat-lbl">Accuracy</div>
-            </div>
-            <div>
-                <div class="stat-val gold" id="statStreak">0</div>
-                <div class="stat-lbl">Streak</div>
-            </div>
-        </div>
-
-        <main class="card">
-            <div class="score-display">
-                <div class="badge" id="tierBadge">1-Dart Setup</div>
-                <div class="target-score" id="scoreNumber">45</div>
-                <div class="live-math">
-                    Darts left: <strong id="dartsLeft">2</strong> &nbsp;|&nbsp;
-                    Remaining after setup: <strong id="remainingScore" class="rem-neutral">45</strong>
-                </div>
-            </div>
-
-            <div class="hint-row">
-                <span class="darts-hint" id="dartsHint">Max 2 setup darts before D16</span>
-                <button class="hint-btn" id="toggleHintBtn" type="button">Show Suggested Route</button>
-            </div>
-
-            <div class="hint-box" id="hintBox"></div>
-
-            <!-- Selected Darts Display -->
-            <div class="route-tray">
-                <div class="tray-slots" id="traySlots">
-                    <span class="tray-placeholder">Tap darts below or type (e.g. T20 S9)</span>
-                </div>
-                <button class="clear-btn" id="undoBtn" type="button" title="Remove last dart">⌫</button>
-            </div>
-
-            <!-- Optional Direct Text Input -->
-            <div class="text-entry-row">
-                <input type="text" id="textRouteInput" placeholder="Or type route (e.g. T20 S9, S16 S16, Bull) + Enter"
-                    autocomplete="off" spellcheck="false" />
-            </div>
-
-            <!-- Interactive Dartboard Keypad -->
-            <div class="keypad">
-                <div class="mult-row" id="multRow">
-                    <button type="button" class="mult-btn active" data-mult="S">Single (S)</button>
-                    <button type="button" class="mult-btn" data-mult="D">Double (D)</button>
-                    <button type="button" class="mult-btn" data-mult="T">Treble (T)</button>
-                </div>
-
-                <div class="num-grid" id="numGrid"></div>
-
-                <div class="special-row">
-                    <button type="button" class="num-btn special" data-dart="OB">Outer Bull (25)</button>
-                    <button type="button" class="num-btn special" data-dart="BULL">Bullseye (50)</button>
-                </div>
-            </div>
-
-            <button class="submit-btn" id="submitBtn" type="button">Check Route → Leave 32</button>
-
-            <div class="feedback" id="feedbackBox"></div>
-
-            <button class="next-btn" id="nextBtn" type="button">Next Score →</button>
-        </main>
-
-        <details>
-            <summary>Quick Maths Cheat Sheet (How to Find 32)</summary>
-            <div class="cheat-content">
-                <div>
-                    <strong>1. Scores 33 to 52 (Subtract 32):</strong><br />
-                    Subtract 32 from your score to find your single setup bed.
-                    <div class="cheat-grid">
-                        <div class="cheat-pill">35 → S3</div>
-                        <div class="cheat-pill">39 → S7</div>
-                        <div class="cheat-pill">41 → S9</div>
-                        <div class="cheat-pill">43 → S11</div>
-                        <div class="cheat-pill">45 → S13</div>
-                        <div class="cheat-pill">47 → S15</div>
-                        <div class="cheat-pill">48 → S16</div>
-                        <div class="cheat-pill">49 → S17</div>
-                        <div class="cheat-pill">51 → S19</div>
-                    </div>
-                </div>
-                <div>
-                    <strong>2. Scores 53 to 92 (Clear to the 33–52 Zone):</strong><br />
-                    Any 1 or 2 darts that bring your total down to <strong>32</strong> works (e.g., <strong>64</strong>
-                    can be <code>S16 + S16</code>, <code>T16 + D8</code>, or <code>S20 + S12</code>).
-                </div>
-                <div>
-                    <strong>3. Ton+ Finishes 93 to 140:</strong><br />
-                    Hit <strong>T20 (60)</strong> or <strong>T19 (57)</strong> first, then subtract 32 from what remains
-                    (e.g., <strong>101</strong> → <code>T20 + S9</code> or <code>T17 + S18</code>).
-                </div>
-            </div>
-        </details>
+    <!-- Target Double Selector -->
+    <div class="target-bar">
+      <div class="quick-doubles" id="quickDoubles">
+        <button type="button" class="dbl-btn active" data-dbl="16">D16 (32)</button>
+        <button type="button" class="dbl-btn" data-dbl="20">D20 (40)</button>
+        <button type="button" class="dbl-btn" data-dbl="18">D18 (36)</button>
+        <button type="button" class="dbl-btn" data-dbl="10">D10 (20)</button>
+        <button type="button" class="dbl-btn" data-dbl="8">D8 (16)</button>
+        <button type="button" class="dbl-btn" data-dbl="25">Bull (50)</button>
+      </div>
+      <select id="allDoublesSelect" aria-label="Choose any target double"></select>
     </div>
 
-    <script src="app.js"></script>
-</body>
+    <!-- Difficulty / Range Selector -->
+    <div class="modes" id="modeSelector">
+      <button class="mode-btn active" data-mode="all">All Ranges</button>
+      <button class="mode-btn" data-mode="1dart">1-Dart Setup</button>
+      <button class="mode-btn" data-mode="2dart">2-Dart Route</button>
+      <button class="mode-btn" data-mode="ton">Ton+ Finish</button>
+    </div>
 
+    <!-- Stats Bar -->
+    <div class="stats">
+      <div>
+        <div class="stat-val" id="statScore">0</div>
+        <div class="stat-lbl">Hits</div>
+      </div>
+      <div>
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-lbl">Attempted</div>
+      </div>
+      <div>
+        <div class="stat-val" id="statAcc">0%</div>
+        <div class="stat-lbl">Accuracy</div>
+      </div>
+      <div>
+        <div class="stat-val gold" id="statStreak">0</div>
+        <div class="stat-lbl">Streak</div>
+      </div>
+    </div>
+
+    <!-- Main Trainer Card -->
+    <main class="card">
+      <div class="score-display">
+        <div class="badge" id="tierBadge">1-Dart Setup</div>
+        <div class="target-score" id="scoreNumber">45</div>
+        <div class="live-math">
+          Darts left: <strong id="dartsLeft">2</strong> &nbsp;|&nbsp;
+          Remaining after setup: <strong id="remainingScore" class="rem-neutral">45</strong>
+        </div>
+      </div>
+
+      <div class="hint-row">
+        <span class="darts-hint" id="dartsHint">Up to 2 setup darts before D16</span>
+        <button class="hint-btn" id="toggleHintBtn" type="button">Show Suggested Route</button>
+      </div>
+
+      <div class="hint-box" id="hintBox"></div>
+
+      <!-- Selected Darts Tray -->
+      <div class="route-tray">
+        <div class="tray-slots" id="traySlots">
+          <span class="tray-placeholder">Tap any segment below to build your setup</span>
+        </div>
+        <div class="tray-actions">
+          <button class="clear-btn" id="undoBtn" type="button" title="Undo last dart">⌫</button>
+          <button class="clear-btn" id="clearAllBtn" type="button" title="Clear all darts">Clear</button>
+        </div>
+      </div>
+
+      <!-- All-Segment Direct Tap Board -->
+      <div class="board-segments" id="segmentBoard"></div>
+
+      <div class="special-row">
+        <button type="button" class="seg-btn bull-outer" data-label="OB (25)" data-val="25">Outer Bull (25)</button>
+        <button type="button" class="seg-btn bull-inner" data-label="Bull (50)" data-val="50">Bullseye (50)</button>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" type="button">Check Route → Leave 32</button>
+
+      <div class="feedback" id="feedbackBox"></div>
+
+      <button class="next-btn" id="nextBtn" type="button">Next Score →</button>
+    </main>
+
+    <!-- Dynamic Cheat Sheet -->
+    <details>
+      <summary id="cheatSummary">Quick Maths Cheat Sheet (How to Find D16 / 32)</summary>
+      <div class="cheat-content" id="cheatContent"></div>
+    </details>
+  </div>
+
+  <script src="app.js"></script>
+</body>
 </html>
