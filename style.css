@@ -12,6 +12,7 @@
   --red: #f87171;
   --red-bg: rgba(239, 68, 68, 0.14);
   --gold: #f59e0b;
+  --gold-bg: rgba(245, 158, 11, 0.16);
 }
 
 * {
@@ -109,15 +110,31 @@ header p {
 
 .badge {
   display: inline-block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 2px 9px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 11px;
   border-radius: 999px;
   background: var(--surface-alt);
+  color: var(--text);
+  margin-bottom: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.badge.timer-untimed {
   color: var(--muted);
-  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.badge.timer-warn {
+  background: var(--gold-bg);
+  color: var(--gold);
+}
+
+.badge.timer-danger {
+  background: var(--red-bg);
+  color: var(--red);
 }
 
 .target-score {
@@ -216,6 +233,7 @@ header p {
   border-color: var(--red);
   color: var(--red);
 }
+
 /* Check Route Button */
 .action-btn {
   width: 100%;
@@ -523,6 +541,35 @@ details[open] summary::after {
   cursor: pointer;
 }
 
+.timer-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.timer-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 4px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.timer-btn:hover {
+  border-color: #64748b;
+  color: var(--text);
+}
+
+.timer-btn.active {
+  background: var(--gold-bg);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 .modes {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -608,3 +655,4 @@ details[open] summary::after {
   font-weight: 600;
   font-size: 0.8rem;
 }
+
