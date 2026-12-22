@@ -62,19 +62,32 @@
         </div>
       </div>
 
-      <!-- All-Segment Direct Tap Board -->
-      <div class="board-segments" id="segmentBoard"></div>
+      <!-- Single Morphing Action Button (Check Route -> Next Score) -->
+      <button class="action-btn check-mode" id="actionBtn" type="button" disabled>Check Route → Leave 32</button>
+
+      <!-- Feedback Banner -->
+      <div class="feedback" id="feedbackBox"></div>
+
+      <!-- Full No-Scroll 3-Column Segment Board -->
+      <div class="board-columns" id="segmentBoard">
+        <div class="seg-col">
+          <div class="col-head s-head">Singles</div>
+          <div class="col-grid" id="colSingles"></div>
+        </div>
+        <div class="seg-col">
+          <div class="col-head d-head">Doubles</div>
+          <div class="col-grid" id="colDoubles"></div>
+        </div>
+        <div class="seg-col">
+          <div class="col-head t-head">Trebles</div>
+          <div class="col-grid" id="colTrebles"></div>
+        </div>
+      </div>
 
       <div class="special-row">
         <button type="button" class="seg-btn bull-outer" data-label="OB (25)" data-val="25">Outer Bull (25)</button>
         <button type="button" class="seg-btn bull-inner" data-label="Bull (50)" data-val="50">Bullseye (50)</button>
       </div>
-
-      <button class="submit-btn" id="submitBtn" type="button">Check Route → Leave 32</button>
-
-      <div class="feedback" id="feedbackBox"></div>
-
-      <button class="next-btn" id="nextBtn" type="button">Next Score →</button>
     </main>
 
     <!-- Collapsible Settings at Bottom -->
