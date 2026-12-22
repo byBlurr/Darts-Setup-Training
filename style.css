@@ -355,7 +355,7 @@ header p {
   font-size: 0.85rem;
 }
 
-/* Collapsible Accordions (Settings & Cheat Sheet) */
+/* Collapsible Accordions */
 details {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -386,6 +386,70 @@ summary::after {
 
 details[open] summary::after {
   content: "−";
+}
+
+/* Best & Worst Score History */
+.history-content {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 500px) {
+  .history-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+.history-empty {
+  grid-column: 1 / -1;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 6px 0;
+}
+
+.history-col {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.history-title.best { color: var(--green); }
+.history-title.worst { color: var(--red); }
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.history-score {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.history-meta {
+  color: var(--muted);
+  font-size: 0.76rem;
 }
 
 /* Settings Content */
@@ -492,6 +556,22 @@ details[open] summary::after {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+}
+
+.reset-stats-btn {
+  background: var(--red-bg);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: var(--red);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.12s ease;
+}
+
+.reset-stats-btn:hover {
+  filter: brightness(1.15);
 }
 
 /* Cheat Sheet Content */
