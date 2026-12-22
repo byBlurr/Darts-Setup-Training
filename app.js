@@ -157,5 +157,4 @@ document.getElementById("modeSelector").addEventListener("click", (e) => {
 });
 
 loadQuestion();
-                                                                                                                                                                                                                                                                        
-]
+                                                                                                                                                                                                                                                                       
