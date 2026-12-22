@@ -1,81 +1,151 @@
-const SCORES = [
-    // 1-Dart Setups (33-52)
-    { score: 33, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S1 (33 − 32 = 1)" },
-    { score: 34, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S2 (34 − 32 = 2)" },
-    { score: 35, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S3 (35 − 32 = 3)" },
-    { score: 36, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S4 (36 − 32 = 4)" },
-    { score: 37, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S5 (37 − 32 = 5)" },
-    { score: 38, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S6 (38 − 32 = 6)" },
-    { score: 39, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S7 (39 − 32 = 7)" },
-    { score: 41, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S9 (41 − 32 = 9)" },
-    { score: 42, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S10 (42 − 32 = 10)" },
-    { score: 43, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S11 (43 − 32 = 11)" },
-    { score: 44, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S12 (44 − 32 = 12)" },
-    { score: 45, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S13 (45 − 32 = 13)" },
-    { score: 46, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S14 (46 − 32 = 14)" },
-    { score: 47, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S15 (47 − 32 = 15)" },
-    { score: 48, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S16 (48 − 32 = 16)" },
-    { score: 49, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S17 (49 − 32 = 17)" },
-    { score: 50, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S18 (50 − 32 = 18)" },
-    { score: 51, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S19 (51 − 32 = 19)" },
-    { score: 52, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S20 (52 − 32 = 20)" },
-
-    // 2-Dart Routes (53-92)
-    { score: 56, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S4 or S16 → S8" },
-    { score: 61, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S9 or T11 → D14 (S19 → S10 for D16)" },
-    { score: 64, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S16 → S16 or S20 → S12" },
-    { score: 67, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S15 or S19 → S16" },
-    { score: 71, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S19 or T13 → D16 (1 dart: T13 = 39!)" },
-    { score: 72, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S20 or T12 → S4" },
-    { score: 78, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T14 → S4 or T10 → S16" },
-    { score: 82, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "Bull (50) or T14 → S8" },
-    { score: 86, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T18 (54) or T14 → S12" },
-    { score: 89, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T19 (57) or T15 → S12" },
-    { score: 92, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T20 (60) or T16 → S12" },
-
-    // Ton+ Finishes (93-140)
-    { score: 95, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S3 or T19 → S6" },
-    { score: 98, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S6 or T16 → S18" },
-    { score: 100, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S8 or T16 → S20" },
-    { score: 101, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S9 or T17 → S18" },
-    { score: 104, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S12 or T18 → S18" },
-    { score: 107, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S15 or T19 → S18" },
-    { score: 110, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S18 or T19 → D10.5 (invalid) → T18 → D12 (or S24 invalid)" },
-    { score: 112, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S20 or T16 → D16 (T16 = 48, 112 − 48 = 64 → no, T20 + S20 = 80!)" },
-    { score: 128, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T18 → T14 or T20 → D18" },
-    { score: 134, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → T14 or T18 → T16" },
-    { score: 140, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → T16" }
-];
-
-function parseDartToken(raw) {
-    const token = raw.trim().toUpperCase();
-    if (!token) return null;
-
-    if (token === "BULL" || token === "DB" || token === "50" || token === "D25") {
-        return { label: "Bull", value: 50 };
-    }
-    if (token === "OB" || token === "SB" || token === "25" || token === "S25") {
-        return { label: "OB (25)", value: 25 };
-    }
-
-    const match = token.match(/^([SDT]?)(\d{1,2})$/);
-    if (!match) return null;
-
-    const mult = match[1] || "S";
-    const num = parseInt(match[2], 10);
-    if (num < 1 || num > 20) return null;
-
-    const factor = mult === "T" ? 3 : mult === "D" ? 2 : 1;
-    return { label: `${mult}${num}`, value: num * factor };
+// All valid single-dart segments (excluding Bull for normal setup suggestions)
+const ALL_DART_OPTIONS = [{ label: "Bull", val: 50 }, { label: "OB", val: 25 }];
+for (let n = 20; n >= 1; n--) {
+  ALL_DART_OPTIONS.push({ label: `T${n}`, val: n * 3 });
+  ALL_DART_OPTIONS.push({ label: `D${n}`, val: n * 2 });
+  ALL_DART_OPTIONS.push({ label: `S${n}`, val: n });
 }
+
+// Find a clean, realistic setup example for any (score -> targetValue)
+function findCleanRoute(score, targetVal) {
+  const needed = score - targetVal;
+  if (needed <= 0) return null;
+
+  // 1-dart setup check (prefer Singles first, then Trebles/Bull, then Doubles)
+  const ordered = [
+    ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("S")),
+    ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("T") || d.label === "Bull"),
+    ...ALL_DART_OPTIONS.filter(d => d.label.startsWith("D") || d.label === "OB")
+  ];
+
+  for (const d1 of ordered) {
+    if (d1.val === needed) return d1.label;
+  }
+
+  // 2-dart setup check (prefer big treble/single opener + single second dart)
+  const openers = [
+    { label: "T20", val: 60 },
+    { label: "T19", val: 57 },
+    { label: "T18", val: 54 },
+    { label: "T17", val: 51 },
+    { label: "T16", val: 48 },
+    { label: "T15", val: 45 },
+    { label: "T14", val: 42 },
+    { label: "S20", val: 20 },
+    { label: "S19", val: 19 },
+    { label: "S18", val: 18 },
+    { label: "S16", val: 16 },
+    ...ordered
+  ];
+
+  for (const d1 of openers) {
+    const rem = needed - d1.val;
+    if (rem <= 0) continue;
+    for (const d2 of ordered) {
+      if (d2.val === rem) return `${d1.label} → ${d2.label}`;
+    }
+  }
+  return null;
+}
+
+// Dynamically build question pool for any chosen target double (D1–D20 or Bull)
+function buildPoolForTarget(targetVal) {
+  const pool = [];
+
+  // 1-Dart Setups: targetVal + 1 up to targetVal + 20 (excluding already-double numbers? Keep all non-target)
+  for (let add = 1; add <= 20; add++) {
+    const s = targetVal + add;
+    if (s <= 170) {
+      pool.push({
+        score: s,
+        tier: "1dart",
+        label: "1-Dart Setup",
+        maxDarts: 2,
+        example: `S${add} (${s} − ${targetVal} = ${add})`
+      });
+    }
+  }
+
+  // 2-Dart Routes: targetVal + 21 up to targetVal + 60
+  const twoDartOffsets =;
+  twoDartOffsets.forEach(add => {
+    const s = targetVal + add;
+    const route = findCleanRoute(s, targetVal);
+    if (s <= 170 && route) {
+      pool.push({
+        score: s,
+        tier: "2dart",
+        label: "2-Dart Route",
+        maxDarts: 2,
+        example: route
+      });
+    }
+  });
+
+  // Ton+ Finishes: targetVal + 61 up to targetVal + 108 (capped at 170)
+  const tonOffsets =;
+  tonOffsets.forEach(add => {
+    const s = targetVal + add;
+    const route = findCleanRoute(s, targetVal);
+    if (s <= 170 && route) {
+      pool.push({
+        score: s,
+        tier: "ton",
+        label: "Ton+ Finish",
+        maxDarts: 2,
+        example: route
+      });
+    }
+  });
+
+  return pool;
+}
+
+// Populate dropdown with D1–D20 and Bull
+const allDoublesSelect = document.getElementById("allDoublesSelect");
+for (let d = 1; d <= 20; d++) {
+  const opt = document.createElement("option");
+  opt.value = d;
+  opt.textContent = `Target: D${d} (${d * 2})`;
+  if (d === 16) opt.selected = true;
+  allDoublesSelect.appendChild(opt);
+}
+const bullOpt = document.createElement("option");
+bullOpt.value = 25;
+bullOpt.textContent = "Target: Bullseye (50)";
+allDoublesSelect.appendChild(bullOpt);
+
+// Build 20-to-1 Segment Buttons (S, D, T)
+const segmentBoard = document.getElementById("segmentBoard");
+for (let n = 20; n >= 1; n--) {
+  const group = document.createElement("div");
+  group.className = "seg-group";
+
+  [
+    { label: `S${n}`, val: n, cls: "seg-s" },
+    { label: `D${n}`, val: n * 2, cls: "seg-d" },
+    { label: `T${n}`, val: n * 3, cls: "seg-t" }
+  ].forEach(bed => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `seg-btn ${bed.cls}`;
+    btn.textContent = bed.label;
+    btn.dataset.label = bed.label;
+    btn.dataset.val = bed.val;
+    group.appendChild(btn);
+  });
+
+  segmentBoard.appendChild(group);
+}
+let targetDoubleNum = 16; // 1..20 or 25 (Bull)
 let currentMode = "all";
 let currentQuestion = null;
 let lastScore = null;
-let selectedMult = "S";
 let chosenDarts = [];
 let answered = false;
 let stats = { hits: 0, total: 0, streak: 0 };
 
+const headerTarget = document.getElementById("headerTarget");
 const tierBadge = document.getElementById("tierBadge");
 const scoreNumber = document.getElementById("scoreNumber");
 const dartsLeftEl = document.getElementById("dartsLeft");
@@ -84,195 +154,219 @@ const dartsHint = document.getElementById("dartsHint");
 const hintBox = document.getElementById("hintBox");
 const toggleHintBtn = document.getElementById("toggleHintBtn");
 const traySlots = document.getElementById("traySlots");
-const textRouteInput = document.getElementById("textRouteInput");
 const feedbackBox = document.getElementById("feedbackBox");
 const submitBtn = document.getElementById("submitBtn");
 const nextBtn = document.getElementById("nextBtn");
-const numGrid = document.getElementById("numGrid");
 
-// Build 1-20 keypad buttons
-for (let n = 1; n <= 20; n++) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "num-btn";
-    btn.dataset.num = n;
-    btn.textContent = n;
-    btn.addEventListener("click", () => addDart(`${selectedMult}${n}`));
-    numGrid.appendChild(btn);
+function getTargetInfo() {
+  if (targetDoubleNum === 25) {
+    return { label: "Bull", value: 50, full: "Bull (50)" };
+  }
+  return {
+    label: `D${targetDoubleNum}`,
+    value: targetDoubleNum * 2,
+    full: `D${targetDoubleNum} (${targetDoubleNum * 2})`
+  };
+}
+
+function updateCheatSheet() {
+  const t = getTargetInfo();
+  document.getElementById("cheatSummary").textContent = `Quick Maths Cheat Sheet (How to Find ${t.full})`;
+
+  const samples = [3, 7, 9, 11, 13, 15, 16, 17, 19]
+    .map(add => `<div class="cheat-pill">${t.value + add} → S${add}</div>`)
+    .join("");
+
+  document.getElementById("cheatContent").innerHTML = `
+    <div>
+      <strong>1. Scores ${t.value + 1} to ${t.value + 20} (Subtract ${t.value}):</strong><br />
+      Subtract <strong>${t.value}</strong> from your score to find your single setup bed.
+      <div class="cheat-grid">${samples}</div>
+    </div>
+    <div>
+      <strong>2. Scores ${t.value + 21} to ${t.value + 60} (2-Dart Zone):</strong><br />
+      Take out a big single or treble first so you land inside the 1-dart setup window (${t.value + 1}–${t.value + 20}), or hit one treble/Bull straight onto <strong>${t.value}</strong>.
+    </div>
+    <div>
+      <strong>3. Ton+ Finishes (${t.value + 61}+):</strong><br />
+      Hit <strong>T20 (60)</strong> or <strong>T19 (57)</strong> first, then subtract <strong>${t.value}</strong> from what remains.
+    </div>
+  `;
 }
 
 function getPool() {
-    if (currentMode === "all") return SCORES;
-    return SCORES.filter(q => q.tier === currentMode);
+  const t = getTargetInfo();
+  const fullPool = buildPoolForTarget(t.value);
+  if (currentMode === "all") return fullPool;
+  return fullPool.filter(q => q.tier === currentMode);
 }
 
 function updateStatsUI() {
-    document.getElementById("statScore").textContent = stats.hits;
-    document.getElementById("statTotal").textContent = stats.total;
-    const acc = stats.total === 0 ? 0 : Math.round((stats.hits / stats.total) * 100);
-    document.getElementById("statAcc").textContent = acc + "%";
-    document.getElementById("statStreak").textContent = stats.streak;
+  document.getElementById("statScore").textContent = stats.hits;
+  document.getElementById("statTotal").textContent = stats.total;
+  const acc = stats.total === 0 ? 0 : Math.round((stats.hits / stats.total) * 100);
+  document.getElementById("statAcc").textContent = acc + "%";
+  document.getElementById("statStreak").textContent = stats.streak;
+}
+
+function setBoardDisabled(disabled) {
+  document.querySelectorAll(".seg-btn").forEach(btn => {
+    btn.disabled = disabled;
+  });
 }
 
 function renderTray() {
-    const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
-    const rem = currentQuestion.score - cleared;
+  const t = getTargetInfo();
+  const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
+  const rem = currentQuestion.score - cleared;
+  const dartsRemaining = currentQuestion.maxDarts - chosenDarts.length;
 
-    dartsLeftEl.textContent = currentQuestion.maxDarts - chosenDarts.length;
-    remainingScoreEl.textContent = rem;
-    remainingScoreEl.className = rem === 32 ? "rem-target" : rem < 32 ? "rem-bust" : "rem-neutral";
+  dartsLeftEl.textContent = dartsRemaining;
+  remainingScoreEl.textContent = rem;
+  remainingScoreEl.className = rem === t.value ? "rem-target" : rem < t.value ? "rem-bust" : "rem-neutral";
 
-    if (chosenDarts.length === 0) {
-        traySlots.innerHTML = `<span class="tray-placeholder">Tap darts below or type (e.g. T20 S9)</span>`;
-        submitBtn.disabled = true;
-        return;
-    }
+  setBoardDisabled(answered || dartsRemaining === 0);
 
-    submitBtn.disabled = answered;
-    traySlots.innerHTML = chosenDarts
-        .map(d => `<div class="dart-chip">${d.label} <span>(-${d.value})</span></div>`)
-        .join("") + `<div class="dart-chip finish-chip">→ D16</div>`;
+  if (chosenDarts.length === 0) {
+    traySlots.innerHTML = `<span class="tray-placeholder">Tap any segment below to build your setup</span>`;
+    submitBtn.disabled = true;
+    return;
+  }
+
+  submitBtn.disabled = answered;
+  traySlots.innerHTML = chosenDarts
+    .map(d => `<div class="dart-chip">${d.label} <span>(-${d.value})</span></div>`)
+    .join("") + `<div class="dart-chip finish-chip">→ ${t.label}</div>`;
 }
 
-function addDart(tokenStr) {
-    if (answered || chosenDarts.length >= currentQuestion.maxDarts) return;
-    const parsed = parseDartToken(tokenStr);
-    if (!parsed) return;
-    chosenDarts.push(parsed);
-    textRouteInput.value = chosenDarts.map(d => d.label).join(" ");
-    renderTray();
+function addDart(label, value) {
+  if (answered || chosenDarts.length >= currentQuestion.maxDarts) return;
+  chosenDarts.push({ label, value: Number(value) });
+  renderTray();
 }
 
 function removeLastDart() {
-    if (answered || chosenDarts.length === 0) return;
-    chosenDarts.pop();
-    textRouteInput.value = chosenDarts.map(d => d.label).join(" ");
-    renderTray();
+  if (answered || chosenDarts.length === 0) return;
+  chosenDarts.pop();
+  renderTray();
+}
+
+function clearAllDarts() {
+  if (answered || chosenDarts.length === 0) return;
+  chosenDarts = [];
+  renderTray();
 }
 
 function checkRoute() {
-    if (answered) return;
+  if (answered || chosenDarts.length === 0) return;
 
-    // Sync from text box if user typed directly
-    const rawText = textRouteInput.value.trim();
-    if (rawText) {
-        const parts = rawText.split(/[\s,→+\-]+/).filter(Boolean);
-        const parsedList = parts.map(parseDartToken);
-        if (parsedList.some(p => p === null) || parsedList.length === 0 || parsedList.length > currentQuestion.maxDarts) {
-            feedbackBox.className = "feedback bad visible";
-            feedbackBox.innerHTML = `<strong>Invalid dart format.</strong> Use 1 or 2 valid darts like <code>S13</code>, <code>T20 S9</code>, or <code>Bull</code>.`;
-            return;
-        }
-        chosenDarts = parsedList;
-        renderTray();
-    }
+  const t = getTargetInfo();
+  answered = true;
+  stats.total += 1;
 
-    if (chosenDarts.length === 0) return;
+  const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
+  const remaining = currentQuestion.score - cleared;
+  const routeText = chosenDarts.map(d => d.label).join(" → ");
 
-    answered = true;
-    stats.total += 1;
+  if (remaining === t.value) {
+    stats.hits += 1;
+    stats.streak += 1;
+    feedbackBox.className = "feedback ok visible";
+    feedbackBox.innerHTML = `<strong>Spot on! (${routeText})</strong> ${currentQuestion.score} − ${cleared} = <strong>${t.full}</strong>.`;
+  } else {
+    stats.streak = 0;
+    const reason = remaining < 2
+      ? `That leaves ${remaining} (bust / no double left).`
+      : `That leaves ${remaining} instead of ${t.value}.`;
+    feedbackBox.className = "feedback bad visible";
+    feedbackBox.innerHTML = `<strong>Not quite (${routeText} = ${cleared} pts).</strong> ${reason}<br>One clean route: <strong>${currentQuestion.example}</strong>`;
+  }
 
-    const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
-    const remaining = currentQuestion.score - cleared;
-    const routeText = chosenDarts.map(d => d.label).join(" → ");
-
-    if (remaining === 32) {
-        stats.hits += 1;
-        stats.streak += 1;
-        feedbackBox.className = "feedback ok visible";
-        feedbackBox.innerHTML = `<strong>Spot on! (${routeText})</strong> ${currentQuestion.score} − ${cleared} = <strong>32 (D16)</strong>.`;
-    } else {
-        stats.streak = 0;
-        const reason = remaining < 2
-            ? `That leaves ${remaining} (bust / no double left).`
-            : `That leaves ${remaining} instead of 32.`;
-        feedbackBox.className = "feedback bad visible";
-        feedbackBox.innerHTML = `<strong>Not quite (${routeText} = ${cleared} pts).</strong> ${reason}<br>One clean route: <strong>${currentQuestion.example}</strong>`;
-    }
-
-    updateStatsUI();
-    submitBtn.disabled = true;
-    nextBtn.classList.add("visible");
+  updateStatsUI();
+  setBoardDisabled(true);
+  submitBtn.disabled = true;
+  nextBtn.classList.add("visible");
 }
 
 function loadQuestion() {
-    answered = false;
-    chosenDarts = [];
-    textRouteInput.value = "";
-    feedbackBox.className = "feedback";
-    feedbackBox.innerHTML = "";
-    nextBtn.classList.remove("visible");
-    hintBox.classList.remove("visible");
-    toggleHintBtn.textContent = "Show Suggested Route";
+  const t = getTargetInfo();
+  answered = false;
+  chosenDarts = [];
+  feedbackBox.className = "feedback";
+  feedbackBox.innerHTML = "";
+  nextBtn.classList.remove("visible");
+  hintBox.classList.remove("visible");
+  toggleHintBtn.textContent = "Show Suggested Route";
 
-    const pool = getPool();
-    let candidate;
-    do {
-        candidate = pool[Math.floor(Math.random() * pool.length)];
-    } while (pool.length > 1 && candidate.score === lastScore);
+  headerTarget.textContent = t.full;
+  submitBtn.textContent = `Check Route → Leave ${t.value}`;
 
-    currentQuestion = candidate;
-    lastScore = candidate.score;
+  const pool = getPool();
+  let candidate;
+  do {
+    candidate = pool[Math.floor(Math.random() * pool.length)];
+  } while (pool.length > 1 && candidate.score === lastScore);
 
-    tierBadge.textContent = candidate.label;
-    scoreNumber.textContent = candidate.score;
-    dartsHint.textContent = `Up to ${candidate.maxDarts} setup dart(s) before D16`;
-    hintBox.textContent = `${candidate.score} − 32 = ${candidate.score - 32} points to clear. Example: ${candidate.example}`;
+  currentQuestion = candidate;
+  lastScore = candidate.score;
 
-    renderTray();
+  tierBadge.textContent = candidate.label;
+  scoreNumber.textContent = candidate.score;
+  dartsHint.textContent = `Up to ${candidate.maxDarts} setup dart(s) before ${t.label}`;
+  hintBox.textContent = `${candidate.score} − ${t.value} = ${candidate.score - t.value} points to clear. Example: ${candidate.example}`;
+
+  renderTray();
+}
+
+function setTargetDouble(dblNum) {
+  targetDoubleNum = Number(dblNum);
+  lastScore = null;
+
+  document.querySelectorAll(".dbl-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.dbl) === targetDoubleNum);
+  });
+  allDoublesSelect.value = String(targetDoubleNum);
+
+  updateCheatSheet();
+  loadQuestion();
 }
 
 // Event Listeners
-document.getElementById("multRow").addEventListener("click", (e) => {
-    const btn = e.target.closest(".mult-btn");
-    if (!btn) return;
-    document.querySelectorAll(".mult-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    selectedMult = btn.dataset.mult;
+document.getElementById("quickDoubles").addEventListener("click", (e) => {
+  const btn = e.target.closest(".dbl-btn");
+  if (!btn) return;
+  setTargetDouble(btn.dataset.dbl);
 });
 
-document.querySelectorAll(".special-row .num-btn").forEach(btn => {
-    btn.addEventListener("click", () => addDart(btn.dataset.dart));
+allDoublesSelect.addEventListener("change", (e) => {
+  setTargetDouble(e.target.value);
+});
+
+document.querySelector(".card").addEventListener("click", (e) => {
+  const segBtn = e.target.closest(".seg-btn");
+  if (segBtn && !segBtn.disabled) {
+    addDart(segBtn.dataset.label, segBtn.dataset.val);
+  }
 });
 
 document.getElementById("undoBtn").addEventListener("click", removeLastDart);
+document.getElementById("clearAllBtn").addEventListener("click", clearAllDarts);
 submitBtn.addEventListener("click", checkRoute);
 nextBtn.addEventListener("click", loadQuestion);
 
-textRouteInput.addEventListener("input", () => {
-    if (answered) return;
-    const parts = textRouteInput.value.trim().split(/[\s,→+\-]+/).filter(Boolean);
-    const parsed = parts.map(parseDartToken).filter(Boolean);
-    if (parsed.length <= currentQuestion.maxDarts) {
-        chosenDarts = parsed;
-        const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
-        const rem = currentQuestion.score - cleared;
-        remainingScoreEl.textContent = rem;
-        remainingScoreEl.className = rem === 32 ? "rem-target" : rem < 32 ? "rem-bust" : "rem-neutral";
-        submitBtn.disabled = chosenDarts.length === 0;
-    }
-});
-
-textRouteInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-        e.preventDefault();
-        if (answered) loadQuestion();
-        else checkRoute();
-    }
-});
-
 toggleHintBtn.addEventListener("click", () => {
-    const open = hintBox.classList.toggle("visible");
-    toggleHintBtn.textContent = open ? "Hide Suggested Route" : "Show Suggested Route";
+  const open = hintBox.classList.toggle("visible");
+  toggleHintBtn.textContent = open ? "Hide Suggested Route" : "Show Suggested Route";
 });
 
 document.getElementById("modeSelector").addEventListener("click", (e) => {
-    const btn = e.target.closest(".mode-btn");
-    if (!btn) return;
-    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentMode = btn.dataset.mode;
-    loadQuestion();
+  const btn = e.target.closest(".mode-btn");
+  if (!btn) return;
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentMode = btn.dataset.mode;
+  loadQuestion();
 });
 
+updateCheatSheet();
 loadQuestion();
