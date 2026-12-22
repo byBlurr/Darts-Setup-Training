@@ -109,6 +109,7 @@ function makeSegBtn(label, val, cls) {
   btn.textContent = label;
   btn.dataset.label = label;
   btn.dataset.val = val;
+  btn.disabled = true;
   return btn;
 }
 
@@ -117,13 +118,13 @@ for (let n = 20; n >= 1; n--) {
   colDoubles.appendChild(makeSegBtn(`D${n}`, n * 2, "seg-d"));
   colTrebles.appendChild(makeSegBtn(`T${n}`, n * 3, "seg-t"));
 }
-
 const saved = loadSavedState();
 
 let targetDoubleNum = saved && saved.targetDoubleNum ? Number(saved.targetDoubleNum) : 16;
 let currentMode = saved && saved.currentMode ? saved.currentMode : "all";
-let timerSeconds = saved && typeof saved.timerSeconds === "number" ? saved.timerSeconds : 6;
+let timerSeconds = saved && typeof saved.timerSeconds === "number" ? saved.timerSeconds : 5;
 
+let isSessionActive = false;
 let currentQuestion = null;
 let lastScore = null;
 let chosenDarts = new Array();
@@ -144,12 +145,15 @@ let scoreStats = saved && saved.scoreStats && typeof saved.scoreStats === "objec
   ? saved.scoreStats
   : {};
 
+const sessionToggleBtn = document.getElementById("sessionToggleBtn");
 const headerTarget = document.getElementById("headerTarget");
 const timerBadge = document.getElementById("timerBadge");
 const scoreNumber = document.getElementById("scoreNumber");
 const dartsLeftEl = document.getElementById("dartsLeft");
 const routeTray = document.getElementById("routeTray");
 const traySlots = document.getElementById("traySlots");
+const undoBtn = document.getElementById("undoBtn");
+const clearAllBtn = document.getElementById("clearAllBtn");
 const actionBtn = document.getElementById("actionBtn");
 const scoreHistoryContent = document.getElementById("scoreHistoryContent");
 
@@ -179,6 +183,12 @@ function updateTimerDisplay() {
     return;
   }
 
+  if (!isSessionActive) {
+    timerBadge.textContent = `${timerSeconds.toFixed(1)}s`;
+    timerBadge.classList.add("timer-untimed");
+    return;
+  }
+
   const clamped = Math.max(0, timeRemaining);
   timerBadge.textContent = `${clamped.toFixed(1)}s`;
 
@@ -197,6 +207,7 @@ function triggerFailEffect() {
 }
 
 function handleTimeoutFail() {
+  if (!isSessionActive) return;
   stopTimer();
   isTransitioning = true;
   setBoardDisabled(true);
@@ -213,7 +224,9 @@ function handleTimeoutFail() {
   triggerFailEffect();
 
   setTimeout(() => {
-    loadQuestion();
+    if (isSessionActive) {
+      loadQuestion();
+    }
   }, 360);
 }
 
@@ -222,11 +235,11 @@ function startQuestionTimer() {
   timeRemaining = timerSeconds;
   updateTimerDisplay();
 
-  if (timerSeconds <= 0) return;
+  if (!isSessionActive || timerSeconds <= 0) return;
 
   const endTime = performance.now() + timerSeconds * 1000;
   timerInterval = setInterval(() => {
-    if (isTransitioning) return;
+    if (!isSessionActive || isTransitioning) return;
     const left = (endTime - performance.now()) / 1000;
     if (left <= 0) {
       timeRemaining = 0;
@@ -310,7 +323,7 @@ function isDoubleOrBull(dartObj) {
 }
 
 function isSuccessfulRoute() {
-  if (chosenDarts.length === 0) return false;
+  if (!currentQuestion || chosenDarts.length === 0) return false;
   const t = getTargetInfo();
   const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
   const remaining = currentQuestion.score - cleared;
@@ -321,7 +334,6 @@ function isSuccessfulRoute() {
 
   return leftTargetDouble || checkedOutDirectly;
 }
-
 function updateCheatSheet() {
   const t = getTargetInfo();
   document.getElementById("cheatSummary").textContent = `Quick Maths Cheat Sheet (How to Find ${t.full})`;
@@ -374,13 +386,54 @@ function setBoardDisabled(disabled) {
   });
 }
 
+function renderIdleState() {
+  const t = getTargetInfo();
+  stopTimer();
+  isSessionActive = false;
+  isTransitioning = false;
+  currentQuestion = null;
+  chosenDarts = new Array();
+
+  sessionToggleBtn.textContent = "▶ Start Session";
+  sessionToggleBtn.classList.remove("end-mode");
+  sessionToggleBtn.classList.add("start-mode");
+
+  headerTarget.textContent = t.full;
+  scoreNumber.textContent = "--";
+  dartsLeftEl.textContent = "2";
+  updateTimerDisplay();
+
+  setBoardDisabled(true);
+  undoBtn.disabled = true;
+  clearAllBtn.disabled = true;
+  actionBtn.disabled = true;
+  actionBtn.textContent = `Check Route → Leave ${t.value} or Checkout`;
+  traySlots.innerHTML = `<span class="tray-placeholder">Press Start Session to begin</span>`;
+}
+
+function startSession() {
+  isSessionActive = true;
+  lastScore = null;
+  sessionToggleBtn.textContent = "■ End Session";
+  sessionToggleBtn.classList.remove("start-mode");
+  sessionToggleBtn.classList.add("end-mode");
+  loadQuestion();
+}
+
 function renderTray() {
+  if (!isSessionActive || !currentQuestion) {
+    renderIdleState();
+    return;
+  }
+
   const t = getTargetInfo();
   const dartsRemaining = currentQuestion.maxDarts - chosenDarts.length;
 
   dartsLeftEl.textContent = dartsRemaining;
   setBoardDisabled(isTransitioning || dartsRemaining === 0);
 
+  undoBtn.disabled = isTransitioning || chosenDarts.length === 0;
+  clearAllBtn.disabled = isTransitioning || chosenDarts.length === 0;
   actionBtn.textContent = `Check Route → Leave ${t.value} or Checkout`;
   actionBtn.disabled = isTransitioning || chosenDarts.length === 0;
 
@@ -404,7 +457,7 @@ function renderTray() {
 }
 
 function addDart(label, value) {
-  if (isTransitioning || chosenDarts.length >= currentQuestion.maxDarts) return;
+  if (!isSessionActive || isTransitioning || chosenDarts.length >= currentQuestion.maxDarts) return;
 
   chosenDarts.push({ label, value: Number(value) });
   renderTray();
@@ -416,25 +469,27 @@ function addDart(label, value) {
     actionBtn.disabled = true;
     setTimeout(() => {
       isTransitioning = false;
-      checkRoute();
+      if (isSessionActive) {
+        checkRoute();
+      }
     }, 180);
   }
 }
 
 function removeLastDart() {
-  if (isTransitioning || chosenDarts.length === 0) return;
+  if (!isSessionActive || isTransitioning || chosenDarts.length === 0) return;
   chosenDarts.pop();
   renderTray();
 }
 
 function clearAllDarts() {
-  if (isTransitioning || chosenDarts.length === 0) return;
+  if (!isSessionActive || isTransitioning || chosenDarts.length === 0) return;
   chosenDarts = new Array();
   renderTray();
 }
 
 function checkRoute() {
-  if (chosenDarts.length === 0) return;
+  if (!isSessionActive || chosenDarts.length === 0) return;
 
   const hit = isSuccessfulRoute();
   stats.total += 1;
@@ -461,6 +516,11 @@ function checkRoute() {
 }
 
 function loadQuestion() {
+  if (!isSessionActive) {
+    renderIdleState();
+    return;
+  }
+
   const t = getTargetInfo();
   isTransitioning = false;
   chosenDarts = new Array();
@@ -503,10 +563,22 @@ function setTargetDouble(dblNum) {
   syncSettingsUI();
   persistAll();
   updateCheatSheet();
-  loadQuestion();
+  if (isSessionActive) {
+    loadQuestion();
+  } else {
+    renderIdleState();
+  }
 }
 
 // Event Listeners
+sessionToggleBtn.addEventListener("click", () => {
+  if (isSessionActive) {
+    renderIdleState();
+  } else {
+    startSession();
+  }
+});
+
 actionBtn.addEventListener("click", checkRoute);
 
 document.getElementById("quickDoubles").addEventListener("click", (e) => {
@@ -525,7 +597,11 @@ document.getElementById("timerSelector").addEventListener("click", (e) => {
   timerSeconds = Number(btn.dataset.sec);
   syncSettingsUI();
   persistAll();
-  startQuestionTimer();
+  if (isSessionActive) {
+    startQuestionTimer();
+  } else {
+    updateTimerDisplay();
+  }
 });
 
 document.querySelector(".card").addEventListener("click", (e) => {
@@ -535,8 +611,8 @@ document.querySelector(".card").addEventListener("click", (e) => {
   }
 });
 
-document.getElementById("undoBtn").addEventListener("click", removeLastDart);
-document.getElementById("clearAllBtn").addEventListener("click", clearAllDarts);
+undoBtn.addEventListener("click", removeLastDart);
+clearAllBtn.addEventListener("click", clearAllDarts);
 
 document.getElementById("modeSelector").addEventListener("click", (e) => {
   const btn = e.target.closest(".mode-btn");
@@ -544,7 +620,9 @@ document.getElementById("modeSelector").addEventListener("click", (e) => {
   currentMode = btn.dataset.mode;
   syncSettingsUI();
   persistAll();
-  loadQuestion();
+  if (isSessionActive) {
+    loadQuestion();
+  }
 });
 
 document.getElementById("resetStatsBtn").addEventListener("click", () => {
@@ -554,8 +632,8 @@ document.getElementById("resetStatsBtn").addEventListener("click", () => {
   persistAll();
 });
 
-// Initialize from saved state
+// Initialize from saved state in idle mode
 syncSettingsUI();
 updateStatsUI();
 updateCheatSheet();
-loadQuestion();
+renderIdleState();
