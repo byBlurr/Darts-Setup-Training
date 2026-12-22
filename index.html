@@ -35,9 +35,13 @@
 
     <!-- Main Trainer Card -->
     <main class="card">
+      <div class="session-bar">
+        <button type="button" class="session-btn start-mode" id="sessionToggleBtn">▶ Start Session</button>
+      </div>
+
       <div class="score-display">
-        <div class="badge" id="timerBadge">6.0s</div>
-        <div class="target-score" id="scoreNumber">45</div>
+        <div class="badge" id="timerBadge">5.0s</div>
+        <div class="target-score" id="scoreNumber">--</div>
         <div class="live-math">
           Darts left: <strong id="dartsLeft">2</strong>
         </div>
@@ -46,11 +50,11 @@
       <!-- Selected Darts Tray -->
       <div class="route-tray" id="routeTray">
         <div class="tray-slots" id="traySlots">
-          <span class="tray-placeholder">Tap any segment below to build your setup</span>
+          <span class="tray-placeholder">Press Start Session to begin</span>
         </div>
         <div class="tray-actions">
-          <button class="clear-btn" id="undoBtn" type="button" title="Undo last dart">⌫</button>
-          <button class="clear-btn" id="clearAllBtn" type="button" title="Clear all darts">Clear</button>
+          <button class="clear-btn" id="undoBtn" type="button" title="Undo last dart" disabled>⌫</button>
+          <button class="clear-btn" id="clearAllBtn" type="button" title="Clear all darts" disabled>Clear</button>
         </div>
       </div>
 
@@ -74,8 +78,8 @@
       </div>
 
       <div class="special-row">
-        <button type="button" class="seg-btn bull-outer" data-label="OB (25)" data-val="25">Outer Bull (25)</button>
-        <button type="button" class="seg-btn bull-inner" data-label="Bull (50)" data-val="50">Bullseye (50)</button>
+        <button type="button" class="seg-btn bull-outer" data-label="OB (25)" data-val="25" disabled>Outer Bull (25)</button>
+        <button type="button" class="seg-btn bull-inner" data-label="Bull (50)" data-val="50" disabled>Bullseye (50)</button>
       </div>
     </main>
     <!-- Best & Worst Starting Scores Accordion -->
@@ -106,7 +110,8 @@
           <div class="timer-options" id="timerSelector">
             <button type="button" class="timer-btn" data-sec="0">Off</button>
             <button type="button" class="timer-btn" data-sec="4">4s</button>
-            <button type="button" class="timer-btn active" data-sec="6">6s</button>
+            <button type="button" class="timer-btn active" data-sec="5">5s</button>
+            <button type="button" class="timer-btn" data-sec="6">6s</button>
             <button type="button" class="timer-btn" data-sec="8">8s</button>
             <button type="button" class="timer-btn" data-sec="10">10s</button>
           </div>
@@ -139,5 +144,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-
-
