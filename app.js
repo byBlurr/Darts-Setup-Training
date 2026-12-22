@@ -117,14 +117,19 @@ for (let n = 20; n >= 1; n--) {
   colDoubles.appendChild(makeSegBtn(`D${n}`, n * 2, "seg-d"));
   colTrebles.appendChild(makeSegBtn(`T${n}`, n * 3, "seg-t"));
 }
+
 const saved = loadSavedState();
 
 let targetDoubleNum = saved && saved.targetDoubleNum ? Number(saved.targetDoubleNum) : 16;
 let currentMode = saved && saved.currentMode ? saved.currentMode : "all";
+let timerSeconds = saved && typeof saved.timerSeconds === "number" ? saved.timerSeconds : 6;
+
 let currentQuestion = null;
 let lastScore = null;
 let chosenDarts = new Array();
 let isTransitioning = false;
+let timerInterval = null;
+let timeRemaining = timerSeconds;
 
 let stats = saved && saved.stats
   ? {
@@ -135,13 +140,12 @@ let stats = saved && saved.stats
     }
   : { hits: 0, total: 0, streak: 0, bestStreak: 0 };
 
-// Per-score map: { "45": { hits: 3, attempts: 4 }, ... }
 let scoreStats = saved && saved.scoreStats && typeof saved.scoreStats === "object"
   ? saved.scoreStats
   : {};
 
 const headerTarget = document.getElementById("headerTarget");
-const tierBadge = document.getElementById("tierBadge");
+const timerBadge = document.getElementById("timerBadge");
 const scoreNumber = document.getElementById("scoreNumber");
 const dartsLeftEl = document.getElementById("dartsLeft");
 const routeTray = document.getElementById("routeTray");
@@ -153,9 +157,86 @@ function persistAll() {
   saveState({
     targetDoubleNum,
     currentMode,
+    timerSeconds,
     stats,
     scoreStats
   });
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerDisplay() {
+  timerBadge.classList.remove("timer-untimed", "timer-warn", "timer-danger");
+
+  if (timerSeconds <= 0) {
+    timerBadge.textContent = "Not Timed";
+    timerBadge.classList.add("timer-untimed");
+    return;
+  }
+
+  const clamped = Math.max(0, timeRemaining);
+  timerBadge.textContent = `${clamped.toFixed(1)}s`;
+
+  if (clamped <= 1.2) {
+    timerBadge.classList.add("timer-danger");
+  } else if (clamped <= 2.5) {
+    timerBadge.classList.add("timer-warn");
+  }
+}
+
+function triggerFailEffect() {
+  routeTray.classList.remove("tray-error");
+  void routeTray.offsetWidth;
+  routeTray.classList.add("tray-error");
+  setTimeout(() => routeTray.classList.remove("tray-error"), 350);
+}
+
+function handleTimeoutFail() {
+  stopTimer();
+  isTransitioning = true;
+  setBoardDisabled(true);
+  actionBtn.disabled = true;
+
+  stats.total += 1;
+  stats.streak = 0;
+  recordScoreAttempt(currentQuestion.score, false);
+  updateStatsUI();
+  persistAll();
+
+  chosenDarts = new Array();
+  renderTray();
+  triggerFailEffect();
+
+  setTimeout(() => {
+    loadQuestion();
+  }, 360);
+}
+
+function startQuestionTimer() {
+  stopTimer();
+  timeRemaining = timerSeconds;
+  updateTimerDisplay();
+
+  if (timerSeconds <= 0) return;
+
+  const endTime = performance.now() + timerSeconds * 1000;
+  timerInterval = setInterval(() => {
+    if (isTransitioning) return;
+    const left = (endTime - performance.now()) / 1000;
+    if (left <= 0) {
+      timeRemaining = 0;
+      updateTimerDisplay();
+      handleTimeoutFail();
+    } else {
+      timeRemaining = left;
+      updateTimerDisplay();
+    }
+  }, 100);
 }
 
 function recordScoreAttempt(score, isHit) {
@@ -286,6 +367,7 @@ function updateStatsUI() {
   document.getElementById("statBest").textContent = stats.bestStreak;
   renderScoreHistory();
 }
+
 function setBoardDisabled(disabled) {
   document.querySelectorAll(".seg-btn").forEach(btn => {
     btn.disabled = disabled;
@@ -329,6 +411,7 @@ function addDart(label, value) {
 
   if (isSuccessfulRoute() || chosenDarts.length >= currentQuestion.maxDarts) {
     isTransitioning = true;
+    stopTimer();
     setBoardDisabled(true);
     actionBtn.disabled = true;
     setTimeout(() => {
@@ -358,6 +441,7 @@ function checkRoute() {
   recordScoreAttempt(currentQuestion.score, hit);
 
   if (hit) {
+    stopTimer();
     stats.hits += 1;
     stats.streak += 1;
     if (stats.streak > stats.bestStreak) {
@@ -372,10 +456,7 @@ function checkRoute() {
     persistAll();
     chosenDarts = new Array();
     renderTray();
-    routeTray.classList.remove("tray-error");
-    void routeTray.offsetWidth;
-    routeTray.classList.add("tray-error");
-    setTimeout(() => routeTray.classList.remove("tray-error"), 350);
+    triggerFailEffect();
   }
 }
 
@@ -394,10 +475,10 @@ function loadQuestion() {
   currentQuestion = candidate;
   lastScore = candidate.score;
 
-  tierBadge.textContent = candidate.label;
   scoreNumber.textContent = candidate.score;
 
   renderTray();
+  startQuestionTimer();
 }
 
 function syncSettingsUI() {
@@ -405,6 +486,10 @@ function syncSettingsUI() {
     btn.classList.toggle("active", Number(btn.dataset.dbl) === targetDoubleNum);
   });
   allDoublesSelect.value = String(targetDoubleNum);
+
+  document.querySelectorAll(".timer-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.sec) === timerSeconds);
+  });
 
   document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.mode === currentMode);
@@ -432,6 +517,15 @@ document.getElementById("quickDoubles").addEventListener("click", (e) => {
 
 allDoublesSelect.addEventListener("change", (e) => {
   setTargetDouble(e.target.value);
+});
+
+document.getElementById("timerSelector").addEventListener("click", (e) => {
+  const btn = e.target.closest(".timer-btn");
+  if (!btn) return;
+  timerSeconds = Number(btn.dataset.sec);
+  syncSettingsUI();
+  persistAll();
+  startQuestionTimer();
 });
 
 document.querySelector(".card").addEventListener("click", (e) => {
