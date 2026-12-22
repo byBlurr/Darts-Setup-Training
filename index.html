@@ -36,7 +36,7 @@
     <!-- Main Trainer Card -->
     <main class="card">
       <div class="score-display">
-        <div class="badge" id="tierBadge">1-Dart Setup</div>
+        <div class="badge" id="timerBadge">6.0s</div>
         <div class="target-score" id="scoreNumber">45</div>
         <div class="live-math">
           Darts left: <strong id="dartsLeft">2</strong>
@@ -86,7 +86,7 @@
 
     <!-- Collapsible Settings at Bottom -->
     <details id="settingsAccordion">
-      <summary>Settings (Target Double, Range &amp; Saved Data)</summary>
+      <summary>Settings (Target Double, Timer, Range &amp; Data)</summary>
       <div class="settings-content">
         <div class="setting-group">
           <span class="setting-label">Target Double Finish</span>
@@ -99,6 +99,17 @@
             <button type="button" class="dbl-btn" data-dbl="25">Bull (50)</button>
           </div>
           <select id="allDoublesSelect" aria-label="Choose any target double"></select>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Shot Timer</span>
+          <div class="timer-options" id="timerSelector">
+            <button type="button" class="timer-btn" data-sec="0">Off</button>
+            <button type="button" class="timer-btn" data-sec="4">4s</button>
+            <button type="button" class="timer-btn active" data-sec="6">6s</button>
+            <button type="button" class="timer-btn" data-sec="8">8s</button>
+            <button type="button" class="timer-btn" data-sec="10">10s</button>
+          </div>
         </div>
 
         <div class="setting-group">
@@ -128,3 +139,5 @@
   <script src="app.js"></script>
 </body>
 </html>
+
+
