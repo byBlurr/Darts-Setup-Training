@@ -1,11 +1,47 @@
+const STORAGE_KEY = "darts_checkout_trainer_v1";
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveState(stateObj) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+  } catch (e) {
+    // Ignore storage quota / private-mode errors
+  }
+}
+
 // Dynamically build question pool for any chosen target double (D1–D20 or Bull)
 function buildPoolForTarget(targetVal) {
   const pool = new Array();
 
+  // Direct 1-Dart Double Finishes (including target itself + popular outs like 32, 36, 40, 50)
+  const directOuts = new Array(targetVal, 32, 36, 40, 50);
+  const seenScores = new Set();
+  directOuts.forEach(s => {
+    if (s >= 2 && s <= 50 && !seenScores.has(s)) {
+      seenScores.add(s);
+      pool.push({
+        score: s,
+        tier: "1dart",
+        label: "Direct Finish / Setup",
+        maxDarts: 2
+      });
+    }
+  });
+
   // 1-Dart Setups: targetVal + 1 up to targetVal + 20
   for (let add = 1; add <= 20; add++) {
     const s = targetVal + add;
-    if (s <= 170) {
+    if (s <= 170 && !seenScores.has(s)) {
+      seenScores.add(s);
       pool.push({
         score: s,
         tier: "1dart",
@@ -19,7 +55,8 @@ function buildPoolForTarget(targetVal) {
   const twoDartOffsets = new Array(24, 29, 32, 35, 39, 40, 46, 50, 54, 57, 60);
   twoDartOffsets.forEach(add => {
     const s = targetVal + add;
-    if (s <= 170) {
+    if (s <= 170 && !seenScores.has(s)) {
+      seenScores.add(s);
       pool.push({
         score: s,
         tier: "2dart",
@@ -33,7 +70,8 @@ function buildPoolForTarget(targetVal) {
   const tonOffsets = new Array(63, 66, 68, 69, 72, 75, 78, 80, 96, 102, 108);
   tonOffsets.forEach(add => {
     const s = targetVal + add;
-    if (s <= 170) {
+    if (s <= 170 && !seenScores.has(s)) {
+      seenScores.add(s);
       pool.push({
         score: s,
         tier: "ton",
@@ -52,7 +90,6 @@ for (let d = 1; d <= 20; d++) {
   const opt = document.createElement("option");
   opt.value = d;
   opt.textContent = `Target: D${d} (${d * 2})`;
-  if (d === 16) opt.selected = true;
   allDoublesSelect.appendChild(opt);
 }
 const bullOpt = document.createElement("option");
@@ -80,12 +117,28 @@ for (let n = 20; n >= 1; n--) {
   colDoubles.appendChild(makeSegBtn(`D${n}`, n * 2, "seg-d"));
   colTrebles.appendChild(makeSegBtn(`T${n}`, n * 3, "seg-t"));
 }
-let targetDoubleNum = 16; // 1..20 or 25 (Bull)
-let currentMode = "all";
+const saved = loadSavedState();
+
+let targetDoubleNum = saved && saved.targetDoubleNum ? Number(saved.targetDoubleNum) : 16;
+let currentMode = saved && saved.currentMode ? saved.currentMode : "all";
 let currentQuestion = null;
 let lastScore = null;
 let chosenDarts = new Array();
-let stats = { hits: 0, total: 0, streak: 0 };
+let isTransitioning = false;
+
+let stats = saved && saved.stats
+  ? {
+      hits: Number(saved.stats.hits) || 0,
+      total: Number(saved.stats.total) || 0,
+      streak: Number(saved.stats.streak) || 0,
+      bestStreak: Number(saved.stats.bestStreak) || 0
+    }
+  : { hits: 0, total: 0, streak: 0, bestStreak: 0 };
+
+// Per-score map: { "45": { hits: 3, attempts: 4 }, ... }
+let scoreStats = saved && saved.scoreStats && typeof saved.scoreStats === "object"
+  ? saved.scoreStats
+  : {};
 
 const headerTarget = document.getElementById("headerTarget");
 const tierBadge = document.getElementById("tierBadge");
@@ -94,6 +147,70 @@ const dartsLeftEl = document.getElementById("dartsLeft");
 const routeTray = document.getElementById("routeTray");
 const traySlots = document.getElementById("traySlots");
 const actionBtn = document.getElementById("actionBtn");
+const scoreHistoryContent = document.getElementById("scoreHistoryContent");
+
+function persistAll() {
+  saveState({
+    targetDoubleNum,
+    currentMode,
+    stats,
+    scoreStats
+  });
+}
+
+function recordScoreAttempt(score, isHit) {
+  const key = String(score);
+  if (!scoreStats[key]) {
+    scoreStats[key] = { hits: 0, attempts: 0 };
+  }
+  scoreStats[key].attempts += 1;
+  if (isHit) {
+    scoreStats[key].hits += 1;
+  }
+}
+
+function renderScoreHistory() {
+  const entries = Object.keys(scoreStats)
+    .map(scoreKey => {
+      const item = scoreStats[scoreKey];
+      const attempts = Number(item.attempts) || 0;
+      const hits = Number(item.hits) || 0;
+      const misses = attempts - hits;
+      const acc = attempts > 0 ? Math.round((hits / attempts) * 100) : 0;
+      return { score: Number(scoreKey), hits, attempts, misses, acc };
+    })
+    .filter(entry => entry.attempts >= 2);
+
+  if (entries.length === 0) {
+    scoreHistoryContent.innerHTML = `<div class="history-empty">Attempt any starting score at least twice to rank your best &amp; worst numbers.</div>`;
+    return;
+  }
+
+  const bestList = entries
+    .slice()
+    .sort((a, b) => (b.acc - a.acc) || (b.hits - a.hits) || (a.score - b.score))
+    .slice(0, 5);
+
+  const worstList = entries
+    .slice()
+    .sort((a, b) => (a.acc - b.acc) || (b.misses - a.misses) || (b.score - a.score))
+    .slice(0, 5);
+
+  const renderRows = list => list
+    .map(r => `<div class="history-row"><span class="history-score">${r.score}</span><span class="history-meta">${r.acc}% (${r.hits}/${r.attempts})</span></div>`)
+    .join("");
+
+  scoreHistoryContent.innerHTML = `
+    <div class="history-col">
+      <div class="history-title best">Best Starting Scores</div>
+      ${renderRows(bestList)}
+    </div>
+    <div class="history-col">
+      <div class="history-title worst">Worst Starting Scores</div>
+      ${renderRows(worstList)}
+    </div>
+  `;
+}
 
 function getTargetInfo() {
   if (targetDoubleNum === 25) {
@@ -106,6 +223,24 @@ function getTargetInfo() {
   };
 }
 
+function isDoubleOrBull(dartObj) {
+  if (!dartObj) return false;
+  return dartObj.label.startsWith("D") || dartObj.label.startsWith("Bull");
+}
+
+function isSuccessfulRoute() {
+  if (chosenDarts.length === 0) return false;
+  const t = getTargetInfo();
+  const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
+  const remaining = currentQuestion.score - cleared;
+  const lastDart = chosenDarts[chosenDarts.length - 1];
+
+  const leftTargetDouble = remaining === t.value;
+  const checkedOutDirectly = remaining === 0 && isDoubleOrBull(lastDart);
+
+  return leftTargetDouble || checkedOutDirectly;
+}
+
 function updateCheatSheet() {
   const t = getTargetInfo();
   document.getElementById("cheatSummary").textContent = `Quick Maths Cheat Sheet (How to Find ${t.full})`;
@@ -116,16 +251,20 @@ function updateCheatSheet() {
 
   document.getElementById("cheatContent").innerHTML = `
     <div>
-      <strong>1. Scores ${t.value + 1} to ${t.value + 20} (Subtract ${t.value}):</strong><br />
+      <strong>1. Direct Double Finish (2–40 &amp; 50):</strong><br />
+      If you're already on a double (like <strong>40 → D20</strong>) or leave one after dart 1 (like <strong>60 → S20, D20</strong>), tapping the finishing double checks out immediately.
+    </div>
+    <div>
+      <strong>2. Scores ${t.value + 1} to ${t.value + 20} (Subtract ${t.value}):</strong><br />
       Subtract <strong>${t.value}</strong> from your score to find your single setup bed.
       <div class="cheat-grid">${samples}</div>
     </div>
     <div>
-      <strong>2. Scores ${t.value + 21} to ${t.value + 60} (2-Dart Zone):</strong><br />
+      <strong>3. Scores ${t.value + 21} to ${t.value + 60} (2-Dart Zone):</strong><br />
       Take out a big single or treble first so you land inside the 1-dart setup window (${t.value + 1}–${t.value + 20}), or hit one treble/Bull straight onto <strong>${t.value}</strong>.
     </div>
     <div>
-      <strong>3. Ton+ Finishes (${t.value + 61}+):</strong><br />
+      <strong>4. Ton+ Finishes (${t.value + 61}+):</strong><br />
       Hit <strong>T20 (60)</strong> or <strong>T19 (57)</strong> first, then subtract <strong>${t.value}</strong> from what remains.
     </div>
   `;
@@ -144,8 +283,9 @@ function updateStatsUI() {
   const acc = stats.total === 0 ? 0 : Math.round((stats.hits / stats.total) * 100);
   document.getElementById("statAcc").textContent = acc + "%";
   document.getElementById("statStreak").textContent = stats.streak;
+  document.getElementById("statBest").textContent = stats.bestStreak;
+  renderScoreHistory();
 }
-
 function setBoardDisabled(disabled) {
   document.querySelectorAll(".seg-btn").forEach(btn => {
     btn.disabled = disabled;
@@ -157,35 +297,55 @@ function renderTray() {
   const dartsRemaining = currentQuestion.maxDarts - chosenDarts.length;
 
   dartsLeftEl.textContent = dartsRemaining;
-  setBoardDisabled(dartsRemaining === 0);
+  setBoardDisabled(isTransitioning || dartsRemaining === 0);
 
-  actionBtn.textContent = `Check Route → Leave ${t.value}`;
-  actionBtn.disabled = chosenDarts.length === 0;
+  actionBtn.textContent = `Check Route → Leave ${t.value} or Checkout`;
+  actionBtn.disabled = isTransitioning || chosenDarts.length === 0;
 
   if (chosenDarts.length === 0) {
-    traySlots.innerHTML = `<span class="tray-placeholder">Tap any segment below to build your setup</span>`;
+    traySlots.innerHTML = `<span class="tray-placeholder">Tap any segment below to build your setup or checkout</span>`;
     return;
   }
 
+  const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
+  const remaining = currentQuestion.score - cleared;
+  const lastDart = chosenDarts[chosenDarts.length - 1];
+  const checkedOutDirectly = remaining === 0 && isDoubleOrBull(lastDart);
+
+  const endChip = checkedOutDirectly
+    ? `<div class="dart-chip finish-chip">✓ Game Shot!</div>`
+    : `<div class="dart-chip finish-chip">→ ${t.label}</div>`;
+
   traySlots.innerHTML = chosenDarts
     .map(d => `<div class="dart-chip">${d.label}</div>`)
-    .join("") + `<div class="dart-chip finish-chip">→ ${t.label}</div>`;
+    .join("") + endChip;
 }
 
 function addDart(label, value) {
-  if (chosenDarts.length >= currentQuestion.maxDarts) return;
+  if (isTransitioning || chosenDarts.length >= currentQuestion.maxDarts) return;
+
   chosenDarts.push({ label, value: Number(value) });
   renderTray();
+
+  if (isSuccessfulRoute() || chosenDarts.length >= currentQuestion.maxDarts) {
+    isTransitioning = true;
+    setBoardDisabled(true);
+    actionBtn.disabled = true;
+    setTimeout(() => {
+      isTransitioning = false;
+      checkRoute();
+    }, 180);
+  }
 }
 
 function removeLastDart() {
-  if (chosenDarts.length === 0) return;
+  if (isTransitioning || chosenDarts.length === 0) return;
   chosenDarts.pop();
   renderTray();
 }
 
 function clearAllDarts() {
-  if (chosenDarts.length === 0) return;
+  if (isTransitioning || chosenDarts.length === 0) return;
   chosenDarts = new Array();
   renderTray();
 }
@@ -193,20 +353,23 @@ function clearAllDarts() {
 function checkRoute() {
   if (chosenDarts.length === 0) return;
 
-  const t = getTargetInfo();
+  const hit = isSuccessfulRoute();
   stats.total += 1;
+  recordScoreAttempt(currentQuestion.score, hit);
 
-  const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
-  const remaining = currentQuestion.score - cleared;
-
-  if (remaining === t.value) {
+  if (hit) {
     stats.hits += 1;
     stats.streak += 1;
+    if (stats.streak > stats.bestStreak) {
+      stats.bestStreak = stats.streak;
+    }
     updateStatsUI();
+    persistAll();
     loadQuestion();
   } else {
     stats.streak = 0;
     updateStatsUI();
+    persistAll();
     chosenDarts = new Array();
     renderTray();
     routeTray.classList.remove("tray-error");
@@ -218,6 +381,7 @@ function checkRoute() {
 
 function loadQuestion() {
   const t = getTargetInfo();
+  isTransitioning = false;
   chosenDarts = new Array();
   headerTarget.textContent = t.full;
 
@@ -236,15 +400,23 @@ function loadQuestion() {
   renderTray();
 }
 
-function setTargetDouble(dblNum) {
-  targetDoubleNum = Number(dblNum);
-  lastScore = null;
-
+function syncSettingsUI() {
   document.querySelectorAll(".dbl-btn").forEach(btn => {
     btn.classList.toggle("active", Number(btn.dataset.dbl) === targetDoubleNum);
   });
   allDoublesSelect.value = String(targetDoubleNum);
 
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === currentMode);
+  });
+}
+
+function setTargetDouble(dblNum) {
+  targetDoubleNum = Number(dblNum);
+  lastScore = null;
+
+  syncSettingsUI();
+  persistAll();
   updateCheatSheet();
   loadQuestion();
 }
@@ -275,11 +447,21 @@ document.getElementById("clearAllBtn").addEventListener("click", clearAllDarts);
 document.getElementById("modeSelector").addEventListener("click", (e) => {
   const btn = e.target.closest(".mode-btn");
   if (!btn) return;
-  document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
   currentMode = btn.dataset.mode;
+  syncSettingsUI();
+  persistAll();
   loadQuestion();
 });
 
+document.getElementById("resetStatsBtn").addEventListener("click", () => {
+  stats = { hits: 0, total: 0, streak: 0, bestStreak: 0 };
+  scoreStats = {};
+  updateStatsUI();
+  persistAll();
+});
+
+// Initialize from saved state
+syncSettingsUI();
+updateStatsUI();
 updateCheatSheet();
 loadQuestion();
