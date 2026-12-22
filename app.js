@@ -113,35 +113,31 @@ bullOpt.value = 25;
 bullOpt.textContent = "Target: Bullseye (50)";
 allDoublesSelect.appendChild(bullOpt);
 
-// Build 20-to-1 Segment Buttons (S, D, T)
-const segmentBoard = document.getElementById("segmentBoard");
+// Build No-Scroll 3-Column Segment Board (Singles 20-1, Doubles D20-D1, Trebles T20-T1)
+const colSingles = document.getElementById("colSingles");
+const colDoubles = document.getElementById("colDoubles");
+const colTrebles = document.getElementById("colTrebles");
+
+function makeSegBtn(label, val, cls) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `seg-btn ${cls}`;
+  btn.textContent = label;
+  btn.dataset.label = label;
+  btn.dataset.val = val;
+  return btn;
+}
+
 for (let n = 20; n >= 1; n--) {
-  const group = document.createElement("div");
-  group.className = "seg-group";
-
-  const beds = new Array(
-    { label: `S${n}`, val: n, cls: "seg-s" },
-    { label: `D${n}`, val: n * 2, cls: "seg-d" },
-    { label: `T${n}`, val: n * 3, cls: "seg-t" }
-  );
-
-  beds.forEach(bed => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `seg-btn ${bed.cls}`;
-    btn.textContent = bed.label;
-    btn.dataset.label = bed.label;
-    btn.dataset.val = bed.val;
-    group.appendChild(btn);
-  });
-
-  segmentBoard.appendChild(group);
+  colSingles.appendChild(makeSegBtn(`S${n}`, n, "seg-s"));
+  colDoubles.appendChild(makeSegBtn(`D${n}`, n * 2, "seg-d"));
+  colTrebles.appendChild(makeSegBtn(`T${n}`, n * 3, "seg-t"));
 }
 let targetDoubleNum = 16; // 1..20 or 25 (Bull)
 let currentMode = "all";
 let currentQuestion = null;
 let lastScore = null;
-let chosenDarts = [];
+let chosenDarts = new Array();
 let answered = false;
 let stats = { hits: 0, total: 0, streak: 0 };
 
@@ -155,8 +151,7 @@ const hintBox = document.getElementById("hintBox");
 const toggleHintBtn = document.getElementById("toggleHintBtn");
 const traySlots = document.getElementById("traySlots");
 const feedbackBox = document.getElementById("feedbackBox");
-const submitBtn = document.getElementById("submitBtn");
-const nextBtn = document.getElementById("nextBtn");
+const actionBtn = document.getElementById("actionBtn");
 
 function getTargetInfo() {
   if (targetDoubleNum === 25) {
@@ -173,7 +168,7 @@ function updateCheatSheet() {
   const t = getTargetInfo();
   document.getElementById("cheatSummary").textContent = `Quick Maths Cheat Sheet (How to Find ${t.full})`;
 
-  const samples = [3, 7, 9, 11, 13, 15, 16, 17, 19]
+  const samples = new Array(3, 7, 9, 11, 13, 15, 16, 17, 19)
     .map(add => `<div class="cheat-pill">${t.value + add} → S${add}</div>`)
     .join("");
 
@@ -215,6 +210,19 @@ function setBoardDisabled(disabled) {
   });
 }
 
+function syncActionButton() {
+  const t = getTargetInfo();
+  if (answered) {
+    actionBtn.textContent = "Next Score →";
+    actionBtn.className = "action-btn next-mode";
+    actionBtn.disabled = false;
+  } else {
+    actionBtn.textContent = `Check Route → Leave ${t.value}`;
+    actionBtn.className = "action-btn check-mode";
+    actionBtn.disabled = chosenDarts.length === 0;
+  }
+}
+
 function renderTray() {
   const t = getTargetInfo();
   const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
@@ -226,14 +234,13 @@ function renderTray() {
   remainingScoreEl.className = rem === t.value ? "rem-target" : rem < t.value ? "rem-bust" : "rem-neutral";
 
   setBoardDisabled(answered || dartsRemaining === 0);
+  syncActionButton();
 
   if (chosenDarts.length === 0) {
     traySlots.innerHTML = `<span class="tray-placeholder">Tap any segment below to build your setup</span>`;
-    submitBtn.disabled = true;
     return;
   }
 
-  submitBtn.disabled = answered;
   traySlots.innerHTML = chosenDarts
     .map(d => `<div class="dart-chip">${d.label} <span>(-${d.value})</span></div>`)
     .join("") + `<div class="dart-chip finish-chip">→ ${t.label}</div>`;
@@ -253,7 +260,7 @@ function removeLastDart() {
 
 function clearAllDarts() {
   if (answered || chosenDarts.length === 0) return;
-  chosenDarts = [];
+  chosenDarts = new Array();
   renderTray();
 }
 
@@ -284,22 +291,19 @@ function checkRoute() {
 
   updateStatsUI();
   setBoardDisabled(true);
-  submitBtn.disabled = true;
-  nextBtn.classList.add("visible");
+  syncActionButton();
 }
 
 function loadQuestion() {
   const t = getTargetInfo();
   answered = false;
-  chosenDarts = [];
+  chosenDarts = new Array();
   feedbackBox.className = "feedback";
   feedbackBox.innerHTML = "";
-  nextBtn.classList.remove("visible");
   hintBox.classList.remove("visible");
   toggleHintBtn.textContent = "Show Suggested Route";
 
   headerTarget.textContent = t.full;
-  submitBtn.textContent = `Check Route → Leave ${t.value}`;
 
   const pool = getPool();
   let candidate;
@@ -332,6 +336,14 @@ function setTargetDouble(dblNum) {
 }
 
 // Event Listeners
+actionBtn.addEventListener("click", () => {
+  if (answered) {
+    loadQuestion();
+  } else {
+    checkRoute();
+  }
+});
+
 document.getElementById("quickDoubles").addEventListener("click", (e) => {
   const btn = e.target.closest(".dbl-btn");
   if (!btn) return;
@@ -351,8 +363,6 @@ document.querySelector(".card").addEventListener("click", (e) => {
 
 document.getElementById("undoBtn").addEventListener("click", removeLastDart);
 document.getElementById("clearAllBtn").addEventListener("click", clearAllDarts);
-submitBtn.addEventListener("click", checkRoute);
-nextBtn.addEventListener("click", loadQuestion);
 
 toggleHintBtn.addEventListener("click", () => {
   const open = hintBox.classList.toggle("visible");
