@@ -29,7 +29,7 @@
       </div>
       <div>
         <div class="stat-val gold" id="statStreak">0</div>
-        <div class="stat-lbl">Streak</div>
+        <div class="stat-lbl">Streak (Best <span id="statBest">0</span>)</div>
       </div>
     </div>
 
@@ -78,10 +78,15 @@
         <button type="button" class="seg-btn bull-inner" data-label="Bull (50)" data-val="50">Bullseye (50)</button>
       </div>
     </main>
+    <!-- Best & Worst Starting Scores Accordion -->
+    <details id="scoreHistoryAccordion">
+      <summary>Score Performance (Best &amp; Worst Starting Scores)</summary>
+      <div class="history-content" id="scoreHistoryContent"></div>
+    </details>
 
     <!-- Collapsible Settings at Bottom -->
     <details id="settingsAccordion">
-      <summary>Settings (Target Double &amp; Range)</summary>
+      <summary>Settings (Target Double, Range &amp; Saved Data)</summary>
       <div class="settings-content">
         <div class="setting-group">
           <span class="setting-label">Target Double Finish</span>
@@ -104,6 +109,11 @@
             <button type="button" class="mode-btn" data-mode="2dart">2-Dart Route</button>
             <button type="button" class="mode-btn" data-mode="ton">Ton+ Finish</button>
           </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Saved Progress</span>
+          <button type="button" class="reset-stats-btn" id="resetStatsBtn">Reset All Saved Stats &amp; Score History</button>
         </div>
       </div>
     </details>
