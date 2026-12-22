@@ -13,27 +13,6 @@
       <p>Tap any valid setup segments to leave your chosen double cleanly</p>
     </header>
 
-    <!-- Target Double Selector -->
-    <div class="target-bar">
-      <div class="quick-doubles" id="quickDoubles">
-        <button type="button" class="dbl-btn active" data-dbl="16">D16 (32)</button>
-        <button type="button" class="dbl-btn" data-dbl="20">D20 (40)</button>
-        <button type="button" class="dbl-btn" data-dbl="18">D18 (36)</button>
-        <button type="button" class="dbl-btn" data-dbl="10">D10 (20)</button>
-        <button type="button" class="dbl-btn" data-dbl="8">D8 (16)</button>
-        <button type="button" class="dbl-btn" data-dbl="25">Bull (50)</button>
-      </div>
-      <select id="allDoublesSelect" aria-label="Choose any target double"></select>
-    </div>
-
-    <!-- Difficulty / Range Selector -->
-    <div class="modes" id="modeSelector">
-      <button class="mode-btn active" data-mode="all">All Ranges</button>
-      <button class="mode-btn" data-mode="1dart">1-Dart Setup</button>
-      <button class="mode-btn" data-mode="2dart">2-Dart Route</button>
-      <button class="mode-btn" data-mode="ton">Ton+ Finish</button>
-    </div>
-
     <!-- Stats Bar -->
     <div class="stats">
       <div>
@@ -97,6 +76,35 @@
 
       <button class="next-btn" id="nextBtn" type="button">Next Score →</button>
     </main>
+
+    <!-- Collapsible Settings at Bottom -->
+    <details id="settingsAccordion">
+      <summary>Settings (Target Double &amp; Range)</summary>
+      <div class="settings-content">
+        <div class="setting-group">
+          <span class="setting-label">Target Double Finish</span>
+          <div class="quick-doubles" id="quickDoubles">
+            <button type="button" class="dbl-btn active" data-dbl="16">D16 (32)</button>
+            <button type="button" class="dbl-btn" data-dbl="20">D20 (40)</button>
+            <button type="button" class="dbl-btn" data-dbl="18">D18 (36)</button>
+            <button type="button" class="dbl-btn" data-dbl="10">D10 (20)</button>
+            <button type="button" class="dbl-btn" data-dbl="8">D8 (16)</button>
+            <button type="button" class="dbl-btn" data-dbl="25">Bull (50)</button>
+          </div>
+          <select id="allDoublesSelect" aria-label="Choose any target double"></select>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Checkout Range</span>
+          <div class="modes" id="modeSelector">
+            <button type="button" class="mode-btn active" data-mode="all">All Ranges</button>
+            <button type="button" class="mode-btn" data-mode="1dart">1-Dart Setup</button>
+            <button type="button" class="mode-btn" data-mode="2dart">2-Dart Route</button>
+            <button type="button" class="mode-btn" data-mode="ton">Ton+ Finish</button>
+          </div>
+        </div>
+      </div>
+    </details>
 
     <!-- Dynamic Cheat Sheet -->
     <details>
