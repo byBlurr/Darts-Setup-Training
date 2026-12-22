@@ -1,69 +1,109 @@
-const QUESTIONS = [
+const SCORES = [
     // 1-Dart Setups (33-52)
-    { score: 33, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S1", distractors: ["S3", "S17", "S9"], math: "33 − 32 = 1 → Hit Single 1 to leave 32 (D16)." },
-    { score: 35, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S3", distractors: ["S1", "S5", "S19"], math: "35 − 32 = 3 → Hit Single 3 to leave 32 (D16)." },
-    { score: 37, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S5", distractors: ["S7", "S3", "S1"], math: "37 − 32 = 5 → Hit Single 5 to leave 32 (D16)." },
-    { score: 39, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S7", distractors: ["S9", "S3", "S19"], math: "39 − 32 = 7 → Hit Single 7 to leave 32 (D16)." },
-    { score: 41, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S9", distractors: ["S11", "S7", "S1"], math: "41 − 32 = 9 → Hit Single 9 to leave 32 (D16)." },
-    { score: 43, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S11", distractors: ["S9", "S13", "S3"], math: "43 − 32 = 11 → Hit Single 11 to leave 32 (D16)." },
-    { score: 45, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S13", distractors: ["S15", "S11", "S5"], math: "45 − 32 = 13 → Hit Single 13 to leave 32 (D16)." },
-    { score: 47, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S15", distractors: ["S17", "S13", "S7"], math: "47 − 32 = 15 → Hit Single 15 to leave 32 (D16)." },
-    { score: 48, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S16", distractors: ["S14", "S18", "S8"], math: "48 − 32 = 16 → Hit Single 16 (same wedge!) to leave 32 (D16)." },
-    { score: 49, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S17", distractors: ["S19", "S15", "S9"], math: "49 − 32 = 17 → Hit Single 17 to leave 32 (D16)." },
-    { score: 51, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S19", distractors: ["S17", "S15", "S11"], math: "51 − 32 = 19 → Hit Single 19 to leave 32 (D16)." },
-    { score: 52, tier: "1dart", label: "1-Dart Setup", darts: "1 setup dart + D16", correct: "S20", distractors: ["S18", "S16", "S12"], math: "52 − 32 = 20 → Hit Single 20 to leave 32 (D16)." },
+    { score: 33, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S1 (33 − 32 = 1)" },
+    { score: 34, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S2 (34 − 32 = 2)" },
+    { score: 35, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S3 (35 − 32 = 3)" },
+    { score: 36, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S4 (36 − 32 = 4)" },
+    { score: 37, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S5 (37 − 32 = 5)" },
+    { score: 38, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S6 (38 − 32 = 6)" },
+    { score: 39, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S7 (39 − 32 = 7)" },
+    { score: 41, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S9 (41 − 32 = 9)" },
+    { score: 42, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S10 (42 − 32 = 10)" },
+    { score: 43, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S11 (43 − 32 = 11)" },
+    { score: 44, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S12 (44 − 32 = 12)" },
+    { score: 45, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S13 (45 − 32 = 13)" },
+    { score: 46, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S14 (46 − 32 = 14)" },
+    { score: 47, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S15 (47 − 32 = 15)" },
+    { score: 48, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S16 (48 − 32 = 16)" },
+    { score: 49, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S17 (49 − 32 = 17)" },
+    { score: 50, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S18 (50 − 32 = 18)" },
+    { score: 51, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S19 (51 − 32 = 19)" },
+    { score: 52, tier: "1dart", label: "1-Dart Setup", maxDarts: 2, example: "S20 (52 − 32 = 20)" },
+
     // 2-Dart Routes (53-92)
-    { score: 61, tier: "2dart", label: "2-Dart Route", darts: "2 setup darts + D16", correct: "S20 → S9", distractors: ["S20 → S11", "S19 → S8", "S16 → S15"], math: "61 − 32 = 29 points to clear → S20 (leaves 41) → S9 (leaves 32)." },
-    { score: 64, tier: "2dart", label: "2-Dart Route", darts: "2 setup darts + D16", correct: "S16 → S16", distractors: ["S20 → S14", "S18 → S12", "S16 → S12"], math: "64 − 32 = 32 points to clear → Two Single 16s stay on the exact same wire and leave 32." },
-    { score: 67, tier: "2dart", label: "2-Dart Route", darts: "2 setup darts + D16", correct: "S20 → S15", distractors: ["S20 → S13", "S19 → S14", "S17 → S16"], math: "67 − 32 = 35 points to clear → S20 (leaves 47) → S15 (leaves 32)." },
-    { score: 71, tier: "2dart", label: "2-Dart Route", darts: "2 setup darts + D16", correct: "S20 → S19", distractors: ["S20 → S17", "S19 → S18", "S20 → S15"], math: "71 − 32 = 39 points to clear → S20 (leaves 51) → S19 (leaves 32)." },
-    { score: 72, tier: "2dart", label: "2-Dart Route", darts: "2 setup darts + D16", correct: "S20 → S20", distractors: ["S20 → S16", "S19 → S19", "S18 → S20"], math: "72 − 32 = 40 points to clear → Two Single 20s (40) drop 72 straight onto 32." },
-    { score: 78, tier: "2dart", label: "2-Dart Route", darts: "1 or 2 setup darts + D16", correct: "T14 → S4", distractors: ["T18 → S8", "T16 → S2", "T20 → S4"], math: "78 − 32 = 46 points to clear → T14 (42) leaves 36 → S4 leaves 32." },
-    { score: 82, tier: "2dart", label: "2-Dart Route", darts: "1 setup dart + D16", correct: "Bull (50)", distractors: ["T20 (60)", "T18 (54)", "T14 (42)"], math: "82 − 32 = 50 → Hitting the Bullseye (50) drops 82 straight onto 32." },
-    { score: 86, tier: "2dart", label: "2-Dart Route", darts: "1 setup dart + D16", correct: "T18 (54)", distractors: ["T20 (60)", "T16 (48)", "T19 (57)"], math: "86 − 32 = 54 → T18 scores 54, leaving 32 (D16)." },
-    { score: 89, tier: "2dart", label: "2-Dart Route", darts: "1 setup dart + D16", correct: "T19 (57)", distractors: ["T20 (60)", "T17 (51)", "T18 (54)"], math: "89 − 32 = 57 → T19 scores 57, leaving 32 (D16)." },
-    { score: 92, tier: "2dart", label: "2-Dart Route", darts: "1 setup dart + D16", correct: "T20 (60)", distractors: ["T19 (57)", "T18 (54)", "T16 (48)"], math: "92 − 32 = 60 → T20 scores 60, leaving 32 (D16)." },
+    { score: 56, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S4 or S16 → S8" },
+    { score: 61, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S9 or T11 → D14 (S19 → S10 for D16)" },
+    { score: 64, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S16 → S16 or S20 → S12" },
+    { score: 67, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S15 or S19 → S16" },
+    { score: 71, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S19 or T13 → D16 (1 dart: T13 = 39!)" },
+    { score: 72, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "S20 → S20 or T12 → S4" },
+    { score: 78, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T14 → S4 or T10 → S16" },
+    { score: 82, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "Bull (50) or T14 → S8" },
+    { score: 86, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T18 (54) or T14 → S12" },
+    { score: 89, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T19 (57) or T15 → S12" },
+    { score: 92, tier: "2dart", label: "2-Dart Route", maxDarts: 2, example: "T20 (60) or T16 → S12" },
 
     // Ton+ Finishes (93-140)
-    { score: 95, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S3", distractors: ["T20 → S5", "T19 → S4", "T20 → S1"], math: "95 − 60 (T20) = 35 → 35 − 32 = 3 → S3 leaves 32." },
-    { score: 98, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S6", distractors: ["T20 → S8", "T19 → S7", "T20 → S4"], math: "98 − 60 (T20) = 38 → 38 − 32 = 6 → S6 leaves 32." },
-    { score: 100, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S8", distractors: ["T20 → S10", "T20 → S6", "T19 → S9"], math: "100 − 60 (T20) = 40 → 40 − 32 = 8 → S8 leaves 32." },
-    { score: 101, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S9", distractors: ["T20 → S11", "T20 → S7", "T19 → S10"], math: "101 − 60 (T20) = 41 → 41 − 32 = 9 → S9 leaves 32." },
-    { score: 104, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S12", distractors: ["T20 → S14", "T18 → S16", "T20 → S10"], math: "104 − 60 (T20) = 44 → 44 − 32 = 12 → S12 leaves 32." },
-    { score: 107, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S15", distractors: ["T20 → S17", "T19 → S16", "T20 → S13"], math: "107 − 60 (T20) = 47 → 47 − 32 = 15 → S15 leaves 32." },
-    { score: 110, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S18", distractors: ["T20 → S16", "T19 → S19", "T20 → S20"], math: "110 − 60 (T20) = 50 → 50 − 32 = 18 → S18 leaves 32." },
-    { score: 112, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → S20", distractors: ["T20 → S18", "T19 → S19", "T18 → S20"], math: "112 − 60 (T20) = 52 → 52 − 32 = 20 → S20 leaves 32." },
-    { score: 128, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T18 → T14", distractors: ["T20 → T14", "T19 → T15", "T18 → T12"], math: "128 − 32 = 96 points needed → T18 (54) + T14 (42) = 96, leaving 32." },
-    { score: 134, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → T14", distractors: ["T20 → T16", "T19 → T15", "T20 → T12"], math: "134 − 32 = 102 points needed → T20 (60) + T14 (42) = 102, leaving 32." },
-    { score: 140, tier: "ton", label: "Ton+ Finish", darts: "2 setup darts + D16", correct: "T20 → T16", distractors: ["T20 → T18", "T20 → T14", "T19 → T17"], math: "140 − 32 = 108 points needed → T20 (60) + T16 (48) = 108, leaving 32." }
+    { score: 95, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S3 or T19 → S6" },
+    { score: 98, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S6 or T16 → S18" },
+    { score: 100, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S8 or T16 → S20" },
+    { score: 101, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S9 or T17 → S18" },
+    { score: 104, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S12 or T18 → S18" },
+    { score: 107, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S15 or T19 → S18" },
+    { score: 110, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S18 or T19 → D10.5 (invalid) → T18 → D12 (or S24 invalid)" },
+    { score: 112, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → S20 or T16 → D16 (T16 = 48, 112 − 48 = 64 → no, T20 + S20 = 80!)" },
+    { score: 128, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T18 → T14 or T20 → D18" },
+    { score: 134, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → T14 or T18 → T16" },
+    { score: 140, tier: "ton", label: "Ton+ Finish", maxDarts: 2, example: "T20 → T16" }
 ];
+
+function parseDartToken(raw) {
+    const token = raw.trim().toUpperCase();
+    if (!token) return null;
+
+    if (token === "BULL" || token === "DB" || token === "50" || token === "D25") {
+        return { label: "Bull", value: 50 };
+    }
+    if (token === "OB" || token === "SB" || token === "25" || token === "S25") {
+        return { label: "OB (25)", value: 25 };
+    }
+
+    const match = token.match(/^([SDT]?)(\d{1,2})$/);
+    if (!match) return null;
+
+    const mult = match[1] || "S";
+    const num = parseInt(match[2], 10);
+    if (num < 1 || num > 20) return null;
+
+    const factor = mult === "T" ? 3 : mult === "D" ? 2 : 1;
+    return { label: `${mult}${num}`, value: num * factor };
+}
 let currentMode = "all";
 let currentQuestion = null;
 let lastScore = null;
+let selectedMult = "S";
+let chosenDarts = [];
 let answered = false;
 let stats = { hits: 0, total: 0, streak: 0 };
 
 const tierBadge = document.getElementById("tierBadge");
 const scoreNumber = document.getElementById("scoreNumber");
+const dartsLeftEl = document.getElementById("dartsLeft");
+const remainingScoreEl = document.getElementById("remainingScore");
 const dartsHint = document.getElementById("dartsHint");
 const hintBox = document.getElementById("hintBox");
 const toggleHintBtn = document.getElementById("toggleHintBtn");
-const optionsGrid = document.getElementById("optionsGrid");
+const traySlots = document.getElementById("traySlots");
+const textRouteInput = document.getElementById("textRouteInput");
 const feedbackBox = document.getElementById("feedbackBox");
+const submitBtn = document.getElementById("submitBtn");
 const nextBtn = document.getElementById("nextBtn");
+const numGrid = document.getElementById("numGrid");
 
-function shuffle(arr) {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
+// Build 1-20 keypad buttons
+for (let n = 1; n <= 20; n++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "num-btn";
+    btn.dataset.num = n;
+    btn.textContent = n;
+    btn.addEventListener("click", () => addDart(`${selectedMult}${n}`));
+    numGrid.appendChild(btn);
 }
 
 function getPool() {
-    if (currentMode === "all") return QUESTIONS;
-    return QUESTIONS.filter(q => q.tier === currentMode);
+    if (currentMode === "all") return SCORES;
+    return SCORES.filter(q => q.tier === currentMode);
 }
 
 function updateStatsUI() {
@@ -74,13 +114,96 @@ function updateStatsUI() {
     document.getElementById("statStreak").textContent = stats.streak;
 }
 
+function renderTray() {
+    const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
+    const rem = currentQuestion.score - cleared;
+
+    dartsLeftEl.textContent = currentQuestion.maxDarts - chosenDarts.length;
+    remainingScoreEl.textContent = rem;
+    remainingScoreEl.className = rem === 32 ? "rem-target" : rem < 32 ? "rem-bust" : "rem-neutral";
+
+    if (chosenDarts.length === 0) {
+        traySlots.innerHTML = `<span class="tray-placeholder">Tap darts below or type (e.g. T20 S9)</span>`;
+        submitBtn.disabled = true;
+        return;
+    }
+
+    submitBtn.disabled = answered;
+    traySlots.innerHTML = chosenDarts
+        .map(d => `<div class="dart-chip">${d.label} <span>(-${d.value})</span></div>`)
+        .join("") + `<div class="dart-chip finish-chip">→ D16</div>`;
+}
+
+function addDart(tokenStr) {
+    if (answered || chosenDarts.length >= currentQuestion.maxDarts) return;
+    const parsed = parseDartToken(tokenStr);
+    if (!parsed) return;
+    chosenDarts.push(parsed);
+    textRouteInput.value = chosenDarts.map(d => d.label).join(" ");
+    renderTray();
+}
+
+function removeLastDart() {
+    if (answered || chosenDarts.length === 0) return;
+    chosenDarts.pop();
+    textRouteInput.value = chosenDarts.map(d => d.label).join(" ");
+    renderTray();
+}
+
+function checkRoute() {
+    if (answered) return;
+
+    // Sync from text box if user typed directly
+    const rawText = textRouteInput.value.trim();
+    if (rawText) {
+        const parts = rawText.split(/[\s,→+\-]+/).filter(Boolean);
+        const parsedList = parts.map(parseDartToken);
+        if (parsedList.some(p => p === null) || parsedList.length === 0 || parsedList.length > currentQuestion.maxDarts) {
+            feedbackBox.className = "feedback bad visible";
+            feedbackBox.innerHTML = `<strong>Invalid dart format.</strong> Use 1 or 2 valid darts like <code>S13</code>, <code>T20 S9</code>, or <code>Bull</code>.`;
+            return;
+        }
+        chosenDarts = parsedList;
+        renderTray();
+    }
+
+    if (chosenDarts.length === 0) return;
+
+    answered = true;
+    stats.total += 1;
+
+    const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
+    const remaining = currentQuestion.score - cleared;
+    const routeText = chosenDarts.map(d => d.label).join(" → ");
+
+    if (remaining === 32) {
+        stats.hits += 1;
+        stats.streak += 1;
+        feedbackBox.className = "feedback ok visible";
+        feedbackBox.innerHTML = `<strong>Spot on! (${routeText})</strong> ${currentQuestion.score} − ${cleared} = <strong>32 (D16)</strong>.`;
+    } else {
+        stats.streak = 0;
+        const reason = remaining < 2
+            ? `That leaves ${remaining} (bust / no double left).`
+            : `That leaves ${remaining} instead of 32.`;
+        feedbackBox.className = "feedback bad visible";
+        feedbackBox.innerHTML = `<strong>Not quite (${routeText} = ${cleared} pts).</strong> ${reason}<br>One clean route: <strong>${currentQuestion.example}</strong>`;
+    }
+
+    updateStatsUI();
+    submitBtn.disabled = true;
+    nextBtn.classList.add("visible");
+}
+
 function loadQuestion() {
     answered = false;
+    chosenDarts = [];
+    textRouteInput.value = "";
     feedbackBox.className = "feedback";
     feedbackBox.innerHTML = "";
     nextBtn.classList.remove("visible");
     hintBox.classList.remove("visible");
-    toggleHintBtn.textContent = "Show Maths Hint";
+    toggleHintBtn.textContent = "Show Suggested Route";
 
     const pool = getPool();
     let candidate;
@@ -93,59 +216,55 @@ function loadQuestion() {
 
     tierBadge.textContent = candidate.label;
     scoreNumber.textContent = candidate.score;
-    dartsHint.textContent = candidate.darts;
-    hintBox.textContent = candidate.math;
+    dartsHint.textContent = `Up to ${candidate.maxDarts} setup dart(s) before D16`;
+    hintBox.textContent = `${candidate.score} − 32 = ${candidate.score - 32} points to clear. Example: ${candidate.example}`;
 
-    const choices = shuffle([candidate.correct, ...candidate.distractors]);
-    optionsGrid.innerHTML = "";
-
-    choices.forEach(choice => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "opt-btn";
-        btn.textContent = choice;
-        btn.addEventListener("click", () => handleAnswer(btn, choice));
-        optionsGrid.appendChild(btn);
-    });
+    renderTray();
 }
 
-function handleAnswer(selectedBtn, choice) {
+// Event Listeners
+document.getElementById("multRow").addEventListener("click", (e) => {
+    const btn = e.target.closest(".mult-btn");
+    if (!btn) return;
+    document.querySelectorAll(".mult-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedMult = btn.dataset.mult;
+});
+
+document.querySelectorAll(".special-row .num-btn").forEach(btn => {
+    btn.addEventListener("click", () => addDart(btn.dataset.dart));
+});
+
+document.getElementById("undoBtn").addEventListener("click", removeLastDart);
+submitBtn.addEventListener("click", checkRoute);
+nextBtn.addEventListener("click", loadQuestion);
+
+textRouteInput.addEventListener("input", () => {
     if (answered) return;
-    answered = true;
-    stats.total += 1;
-
-    const isCorrect = choice === currentQuestion.correct;
-    const allBtns = optionsGrid.querySelectorAll(".opt-btn");
-
-    allBtns.forEach(btn => {
-        btn.disabled = true;
-        if (btn.textContent === currentQuestion.correct) {
-            btn.classList.add("correct");
-        }
-    });
-
-    if (isCorrect) {
-        stats.hits += 1;
-        stats.streak += 1;
-        feedbackBox.className = "feedback ok visible";
-        feedbackBox.innerHTML = `<strong>Spot on!</strong> ${currentQuestion.math}`;
-    } else {
-        stats.streak = 0;
-        selectedBtn.classList.add("wrong");
-        feedbackBox.className = "feedback bad visible";
-        feedbackBox.innerHTML = `<strong>Not quite — ${currentQuestion.correct} leaves 32.</strong> ${currentQuestion.math}`;
+    const parts = textRouteInput.value.trim().split(/[\s,→+\-]+/).filter(Boolean);
+    const parsed = parts.map(parseDartToken).filter(Boolean);
+    if (parsed.length <= currentQuestion.maxDarts) {
+        chosenDarts = parsed;
+        const cleared = chosenDarts.reduce((sum, d) => sum + d.value, 0);
+        const rem = currentQuestion.score - cleared;
+        remainingScoreEl.textContent = rem;
+        remainingScoreEl.className = rem === 32 ? "rem-target" : rem < 32 ? "rem-bust" : "rem-neutral";
+        submitBtn.disabled = chosenDarts.length === 0;
     }
+});
 
-    updateStatsUI();
-    nextBtn.classList.add("visible");
-}
+textRouteInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        if (answered) loadQuestion();
+        else checkRoute();
+    }
+});
 
 toggleHintBtn.addEventListener("click", () => {
     const open = hintBox.classList.toggle("visible");
-    toggleHintBtn.textContent = open ? "Hide Maths Hint" : "Show Maths Hint";
+    toggleHintBtn.textContent = open ? "Hide Suggested Route" : "Show Suggested Route";
 });
-
-nextBtn.addEventListener("click", loadQuestion);
 
 document.getElementById("modeSelector").addEventListener("click", (e) => {
     const btn = e.target.closest(".mode-btn");
@@ -157,4 +276,3 @@ document.getElementById("modeSelector").addEventListener("click", (e) => {
 });
 
 loadQuestion();
-                                                                                                                                                                                                                                                                       

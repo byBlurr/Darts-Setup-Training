@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Road to D16 (32) — Darts Checkout Trainer</title>
+    <title>Road to D16 (32) — Free-Route Checkout Trainer</title>
     <link rel="stylesheet" href="style.css" />
 </head>
 
@@ -12,7 +12,7 @@
     <div class="app">
         <header>
             <h1>Road to <span>D16 (32)</span></h1>
-            <p>Drill your setup maths to leave Double 16 cleanly</p>
+            <p>Build any valid setup route to leave Double 16 cleanly</p>
         </header>
 
         <div class="modes" id="modeSelector">
@@ -45,17 +45,50 @@
             <div class="score-display">
                 <div class="badge" id="tierBadge">1-Dart Setup</div>
                 <div class="target-score" id="scoreNumber">45</div>
-                <div class="goal-sub">Pick the setup dart(s) to leave <strong>32 (D16)</strong></div>
+                <div class="live-math">
+                    Darts left: <strong id="dartsLeft">2</strong> &nbsp;|&nbsp;
+                    Remaining after setup: <strong id="remainingScore" class="rem-neutral">45</strong>
+                </div>
             </div>
 
             <div class="hint-row">
-                <span class="darts-hint" id="dartsHint">1 setup dart + D16</span>
-                <button class="hint-btn" id="toggleHintBtn" type="button">Show Maths Hint</button>
+                <span class="darts-hint" id="dartsHint">Max 2 setup darts before D16</span>
+                <button class="hint-btn" id="toggleHintBtn" type="button">Show Suggested Route</button>
             </div>
 
             <div class="hint-box" id="hintBox"></div>
 
-            <div class="options" id="optionsGrid"></div>
+            <!-- Selected Darts Display -->
+            <div class="route-tray">
+                <div class="tray-slots" id="traySlots">
+                    <span class="tray-placeholder">Tap darts below or type (e.g. T20 S9)</span>
+                </div>
+                <button class="clear-btn" id="undoBtn" type="button" title="Remove last dart">⌫</button>
+            </div>
+
+            <!-- Optional Direct Text Input -->
+            <div class="text-entry-row">
+                <input type="text" id="textRouteInput" placeholder="Or type route (e.g. T20 S9, S16 S16, Bull) + Enter"
+                    autocomplete="off" spellcheck="false" />
+            </div>
+
+            <!-- Interactive Dartboard Keypad -->
+            <div class="keypad">
+                <div class="mult-row" id="multRow">
+                    <button type="button" class="mult-btn active" data-mult="S">Single (S)</button>
+                    <button type="button" class="mult-btn" data-mult="D">Double (D)</button>
+                    <button type="button" class="mult-btn" data-mult="T">Treble (T)</button>
+                </div>
+
+                <div class="num-grid" id="numGrid"></div>
+
+                <div class="special-row">
+                    <button type="button" class="num-btn special" data-dart="OB">Outer Bull (25)</button>
+                    <button type="button" class="num-btn special" data-dart="BULL">Bullseye (50)</button>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="submitBtn" type="button">Check Route → Leave 32</button>
 
             <div class="feedback" id="feedbackBox"></div>
 
@@ -82,13 +115,13 @@
                 </div>
                 <div>
                     <strong>2. Scores 53 to 92 (Clear to the 33–52 Zone):</strong><br />
-                    Take out a big single or treble first so you land between 33 and 52 (e.g., <strong>64</strong> → S16
-                    leaves 48 → S16 leaves 32; <strong>92</strong> → T20 takes 60 to leave 32).
+                    Any 1 or 2 darts that bring your total down to <strong>32</strong> works (e.g., <strong>64</strong>
+                    can be <code>S16 + S16</code>, <code>T16 + D8</code>, or <code>S20 + S12</code>).
                 </div>
                 <div>
                     <strong>3. Ton+ Finishes 93 to 140:</strong><br />
                     Hit <strong>T20 (60)</strong> or <strong>T19 (57)</strong> first, then subtract 32 from what remains
-                    (e.g., <strong>101</strong> → T20 leaves 41 → S9 leaves 32).
+                    (e.g., <strong>101</strong> → <code>T20 + S9</code> or <code>T17 + S18</code>).
                 </div>
             </div>
         </details>
